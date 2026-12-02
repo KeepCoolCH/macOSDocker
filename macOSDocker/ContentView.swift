@@ -479,6 +479,12 @@ struct ContentView: View {
                     LabeledContent(String(localized: "Mac-IPv4")) { Text(runtime.macIPAddress ?? String(localized: "Nicht verfügbar")).textSelection(.enabled) }
                     if !runtime.macIPv6Addresses.isEmpty { LabeledContent(String(localized: "Mac-IPv6")) { Text(runtime.macIPv6Addresses.joined(separator: ", ")).textSelection(.enabled) } }
                 }
+                TextField(String(localized: "VM-MAC-Adresse"), text: Binding(
+                    get: { runtime.settings.customVMMACAddress ?? "" },
+                    set: { runtime.settings.customVMMACAddress = $0.isEmpty ? nil : $0 }
+                ), prompt: Text(runtime.automaticMACAddress ?? String(localized: "Automatisch")))
+                .disabled(runtime.running || runtime.busy)
+                Text(String(localized: "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start.")).font(.caption).foregroundStyle(.secondary)
                 LabeledContent(String(localized: "Zugewiesene VM-IP")) { Text(runtime.assignedIP).textSelection(.enabled) }
                 if runtime.running { Text(String(localized: "VM stoppen, um die Anbindung zu ändern.")).font(.caption).foregroundStyle(.secondary) }
                 Text(runtime.effectiveBridgeID.isEmpty

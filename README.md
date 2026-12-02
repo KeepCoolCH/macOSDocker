@@ -4,7 +4,7 @@
 
 **macOSDocker** is a native macOS app for running and managing Docker containers on Apple Silicon. It includes its own lightweight Linux VM, Docker Engine, Docker CLI, Compose and Buildx, with a dashboard and quick controls in the menu bar.
 
-Current project version **1.0.3** | Build **4** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
+Current project version **1.0.4** | Build **5** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
 
 ---
 
@@ -12,7 +12,17 @@ Current project version **1.0.3** | Build **4** | Developed by **Kevin Tobler** 
 
 Run containers without installing Docker Desktop, OrbStack or a separate Linux distribution. The bundled Linux system uses Apple's Virtualization.framework for hardware-accelerated virtualization and VirtioFS for Mac folder sharing.
 
-[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.3)
+[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.4)
+
+---
+
+## What's new in 1.0.4
+
+- **Docker 29.10.1.** Updated the bundled Docker Engine and macOS CLI.
+- **TUN support at startup.** The Linux VM automatically loads TUN so containers can use `/dev/net/tun` for TUN or TAP networking.
+- **Nested virtualization on supported Macs.** macOSDocker enables it when Apple's Virtualization.framework reports support, allowing Linux guests to use KVM for ARM64 workloads. The VM also starts on M1 and M2 Macs, where nested virtualization is unavailable.
+- **Container stop timeouts.** When stopping or restarting the VM, macOSDocker honours longer stop timeouts explicitly set on running containers. The default grace period is still three seconds.
+- **Custom VM MAC address.** Set a MAC address under **Runtime → Network** while the VM is stopped. Leave the field blank to use the automatically assigned address.
 
 ---
 

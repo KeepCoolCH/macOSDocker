@@ -17,6 +17,7 @@ hostname macosdocker
 for module in virtio_net virtiofs vmw_vsock_virtio_transport; do
     [ -d "/sys/module/$module" ] || /sbin/modprobe "$module"
 done
+/sbin/modprobe tun || true
 sysctl -w net.ipv4.ip_forward=1
 mkdir -p /macos /var/lib/macosdocker /var/lib/docker /var/lib/containerd /run/macosdocker /run/containerd
 kind=$(blkid -o value -s TYPE /dev/vdb || true)

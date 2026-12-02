@@ -28,6 +28,7 @@ enum RuntimeDefaults {
 }
 
 struct RuntimeSettings: Codable {
+    var customVMMACAddress: String?
     var cpus = RuntimeDefaults.cpuCount(available: ProcessInfo.processInfo.processorCount)
     var memoryGiB = RuntimeDefaults.memoryGiB(physicalMemory: ProcessInfo.processInfo.physicalMemory)
     var dataGiB = 64

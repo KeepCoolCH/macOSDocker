@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave blank to use the automatic MAC address. Changes take effect the next time the VM starts."
+          }
+        }
+      }
+    },
+    "Bitte eine gültige Unicast-MAC-Adresse eingeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte eine gültige Unicast-MAC-Adresse eingeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid unicast MAC address."
+          }
+        }
+      }
+    },
+    "VM-MAC-Adresse" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM-MAC-Adresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM MAC address"
+          }
+        }
+      }
+    },
     "\n\nVerwendende Container:\n" : {
       "localizations" : {
         "de" : {

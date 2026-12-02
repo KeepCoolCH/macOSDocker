@@ -41,16 +41,30 @@ def run(*args):
     return result.stdout.strip()
 
 
+def poweroff_grace_period():
+    docker = ('docker', '-H', 'unix://' + docker_socket.BACKEND)
+    containers = run(*docker, 'ps', '-q', '--no-trunc').splitlines()
+    if not containers:
+        return 3
+    values = run(*docker, 'inspect', '--type', 'container', '--format', '{{json .Config.StopTimeout}}', *containers)
+    timeouts = [json.loads(value) for value in values.splitlines()]
+    explicit = [timeout for timeout in timeouts if timeout is not None]
+    if any(timeout < 0 for timeout in explicit):
+        return None
+    return max([3, *explicit])
+
+
 def prepare_poweroff():
     with STARTUP_LOCK:
         pid = runtime_service.process('docker')
         if pid:
+            grace = poweroff_grace_period()
             try:
                 os.kill(pid, signal.SIGTERM)
             except ProcessLookupError:
                 pass
-            deadline = time.monotonic() + 3
-            while runtime_service.process('docker') and time.monotonic() < deadline:
+            deadline = None if grace is None else time.monotonic() + grace
+            while runtime_service.process('docker') == pid and (deadline is None or time.monotonic() < deadline):
                 time.sleep(0.01)
         os.sync()
         return {'prepared': True, 'dockerStopped': runtime_service.process('docker') is None}

@@ -232,6 +232,10 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
         return network
     }
     var interfaces: [VZBridgedNetworkInterface] { nativeBridgeEnabled ? VZBridgedNetworkInterface.networkInterfaces : [] }
+    private var automaticMACAddressURL: URL { RuntimeSettings.directory.appendingPathComponent("mac-address") }
+    var automaticMACAddress: String? {
+        try? String(contentsOf: automaticMACAddressURL, encoding: .utf8)
+    }
     var imageDirectory: URL { RuntimeSettings.directory.appendingPathComponent("image") }
     var readyToStart: Bool { true }
 
@@ -341,11 +345,25 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
             guard !startStopRequested, token == generation else { throw CancellationError() }
             settings.limitResources(maximumCPUs: maximumCPUCount, maximumMemoryGiB: maximumMemoryGiB)
             _ = try effectiveNetworkConfiguration.payload()
+            let customMAC = settings.customVMMACAddress?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            var configuredMAC: VZMACAddress?
+            if !customMAC.isEmpty {
+                guard let address = VZMACAddress(string: customMAC), address.isUnicastAddress,
+                      address.string != "00:00:00:00:00:00" else {
+                    throw AppFailure(message: String(localized: "Bitte eine gültige Unicast-MAC-Adresse eingeben."))
+                }
+                configuredMAC = address
+            }
             try settings.save()
             try FileManager.default.createDirectory(at: Self.socketDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             automaticImageBackup = try await prepareBundledImageForStartup()
             guard !startStopRequested, token == generation else { throw CancellationError() }
             let configuration = VZVirtualMachineConfiguration()
+            if #available(macOS 15.0, *), VZGenericPlatformConfiguration.isNestedVirtualizationSupported {
+                let platform = VZGenericPlatformConfiguration()
+                platform.isNestedVirtualizationEnabled = true
+                configuration.platform = platform
+            }
             configuration.cpuCount = max(VZVirtualMachineConfiguration.minimumAllowedCPUCount, min(settings.cpus, VZVirtualMachineConfiguration.maximumAllowedCPUCount))
             configuration.memorySize = UInt64(settings.memoryGiB) * 1024 * 1024 * 1024
             let loader = VZLinuxBootLoader(kernelURL: imageDirectory.appendingPathComponent("vmlinuz"))
@@ -364,9 +382,14 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
             }
             configuration.storageDevices = [VZVirtioBlockDeviceConfiguration(attachment: system), VZVirtioBlockDeviceConfiguration(attachment: try VZDiskImageStorageDeviceAttachment(url: dataURL, readOnly: false))]
             let network = VZVirtioNetworkDeviceConfiguration()
-            let macURL = RuntimeSettings.directory.appendingPathComponent("mac-address")
-            if let saved = try? String(contentsOf: macURL, encoding: .utf8), let mac = VZMACAddress(string: saved) { network.macAddress = mac }
-            else { network.macAddress = .randomLocallyAdministered(); try network.macAddress.string.write(to: macURL, atomically: true, encoding: .utf8) }
+            if let configuredMAC {
+                network.macAddress = configuredMAC
+            } else if let saved = automaticMACAddress, let mac = VZMACAddress(string: saved) {
+                network.macAddress = mac
+            } else {
+                network.macAddress = .randomLocallyAdministered()
+                try network.macAddress.string.write(to: automaticMACAddressURL, atomically: true, encoding: .utf8)
+            }
             if effectiveBridgeID.isEmpty { network.attachment = VZNATNetworkDeviceAttachment() }
             else {
                 guard let interface = interfaces.first(where: { $0.identifier == effectiveBridgeID }) else {
@@ -555,7 +578,7 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
         do {
             if vm === machine, machine.state != .stopped {
                 do {
-                    _ = try await control.request("POST", "/prepare-poweroff", body: Data("{}".utf8), timeout: 45)
+                    _ = try await control.request("POST", "/prepare-poweroff", body: Data("{}".utf8), timeout: 0)
                     if vm === machine, machine.state != .stopped { try await machine.stop() }
                 } catch let failure as SocketHTTPFailure where failure.status == 404 {
                     _ = try await control.request("POST", "/shutdown", body: Data("{}".utf8), timeout: 5)
