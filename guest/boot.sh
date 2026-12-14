@@ -35,5 +35,7 @@ mount /dev/vdb /var/lib/docker
 mkdir -p /var/lib/docker/.containerd
 mount --bind /var/lib/docker/.containerd /var/lib/containerd
 macosdocker-service networking start >> /var/log/network.log 2>&1 &
+mkdir -p /usr/local/bin
+ln -sf /usr/local/lib/macosdocker/runtime_service.py /usr/local/bin/runc
 touch /run/macosdocker/boot.ready
 printf 'macOSDocker minimal userspace ready\n'

@@ -179,7 +179,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         func add(_ title: String, _ symbol: String, _ action: Selector?, enabled: Bool = true, value: Any? = nil) {
             let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
             entry.target = self
-            entry.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            entry.image = symbol == "trash" ? Self.trashImage : NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             entry.isEnabled = enabled
             entry.representedObject = value ?? container.id
             submenu.addItem(entry)
@@ -235,12 +235,21 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         guard let container = selectedContainer(sender) else { return }
         operate { try await self.runtime.mutate("POST", "/containers/" + container.id + "/restart") }
     }
+    private static var trashImage: NSImage? {
+        let image = NSImage(systemSymbolName: "trash", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(paletteColors: [.systemRed]))
+        image?.isTemplate = false
+        return image
+    }
+
     @objc private func deleteContainer(_ sender: NSMenuItem) {
         guard let container = selectedContainer(sender) else { return }
         let alert = NSAlert()
         alert.messageText = String(localized: "Container \(container.name) löschen? Falls er läuft, wird er zuerst gestoppt.")
         alert.alertStyle = .warning
-        alert.addButton(withTitle: String(localized: "Löschen"))
+        let deleteButton = alert.addButton(withTitle: String(localized: "Löschen"))
+        deleteButton.image = Self.trashImage
+        deleteButton.imagePosition = .imageLeading
         alert.addButton(withTitle: String(localized: "Abbrechen"))
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }

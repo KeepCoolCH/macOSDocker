@@ -7,37 +7,50 @@ struct ContentView: View {
     @EnvironmentObject var runtime: RuntimeManager
     @StateObject private var launcher = LaunchController()
     @State private var section = "Container"
+    @State private var resourceSelection: Set<String> = []
+    @State private var selectionAnchor: String?
+    @State private var selectionCursor: String?
+    @FocusState private var resourcesFocused: Bool
+    @State private var containerBatchInProgress = false
     @State private var terminalSelection = ""
     @State private var creation: String?
     @State private var deletion: DeleteRequest?
     @State private var renamingVolume: DockerVolume?
     @State private var renamingNetwork: DockerNetwork?
-    private let sections = ["Container", "Images", "Volumes", "Netzwerke", "Builds", "Backups", "Mac-Freigaben", "Befehle", "Runtime"]
+    private let resourceSections = ["Container", "Images", "Volumes", "Netzwerke"]
+    private let toolSections = ["Builds", "Backups", "Mac-Freigaben", "Befehle", "Runtime"]
+
+    private func sidebarItem(_ name: String) -> some View {
+        Label {
+            Text(AppText.sectionTitle(name))
+        } icon: {
+            if name == "Netzwerke" {
+                NetworkSidebarIcon()
+                    .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                    .frame(width: 16, height: 16)
+            } else {
+                Image(systemName: icon(name))
+            }
+        }.tag(name)
+    }
+
     var body: some View {
         NavigationSplitView {
-            List(sections, id: \.self, selection: $section) { name in
-                Label {
-                    Text(AppText.sectionTitle(name))
-                } icon: {
-                    if name == "Netzwerke" {
-                        NetworkSidebarIcon()
-                            .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                            .frame(width: 16, height: 16)
-                    } else {
-                        Image(systemName: icon(name))
-                    }
-                }.tag(name)
+            List(selection: $section) {
+                Section(String(localized: "Ressourcen")) {
+                    ForEach(resourceSections, id: \.self) { sidebarItem($0) }
+                }
+                Section(String(localized: "Werkzeuge")) {
+                    ForEach(toolSections, id: \.self) { sidebarItem($0) }
+                }
             }
+            .listStyle(.sidebar)
             .navigationTitle("macOSDocker")
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Circle().fill(runtime.running ? .green : .secondary).frame(width: 7, height: 7)
-                        Text(runtime.state).font(.caption)
-                        Spacer()
-                        if runtime.busy || runtime.engineMaintenance || runtime.backupInProgress { ProgressView().controlSize(.small) }
-                    }
+                    DashboardStatus(title: runtime.state, color: runtime.running ? .green : .secondary,
+                                    working: runtime.busy || runtime.engineMaintenance || runtime.backupInProgress)
                     if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                         Text(verbatim: "Version " + version)
                             .font(.caption2).foregroundStyle(.secondary)
@@ -45,18 +58,23 @@ struct ContentView: View {
                     Text(Self.developerCredit)
                         .font(.caption2).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                }.padding()
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
             }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(AppText.sectionTitle(section)).font(.largeTitle.bold())
+                    DashboardIcon(symbol: icon(section), color: sectionColor(section))
+                    Text(AppText.sectionTitle(section)).font(.title2.weight(.semibold))
                     Spacer()
-                    if runtime.running && ["Container", "Images", "Volumes", "Netzwerke"].contains(section) {
-                        Button { creation = section } label: { Image(systemName: "plus") }.help(String(localized: "Erstellen / herunterladen"))
-                        Button { runtime.perform { try await runtime.refresh() } } label: { Image(systemName: "arrow.clockwise") }
+                    if runtime.running && resourceSections.contains(section) {
+                        iconAction(String(localized: "Erstellen / herunterladen"), symbol: "plus") {
+                            creation = section
+                        }
+                        iconAction(String(localized: "Aktualisieren"), symbol: "arrow.clockwise") {
+                            runtime.perform { try await runtime.refresh() }
+                        }
                     }
-                }.padding()
+                }.padding(.horizontal, 20).padding(.vertical, 14)
                 if !runtime.stopping && !runtime.forceStopping && !runtime.starting, let problem = runtime.synchronizationError {
                     HStack(alignment: .top) {
                         Image(systemName: "exclamationmark.triangle")
@@ -64,7 +82,9 @@ struct ContentView: View {
                             Text(String(localized: "Aktualisierung verzögert – automatischer Neuversuch läuft.")).font(.caption.bold())
                             Text(problem).font(.caption).textSelection(.enabled)
                         }
-                    }.foregroundStyle(.orange).padding(.horizontal).padding(.bottom, 8)
+                    }.foregroundStyle(.orange).padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                        .padding(.horizontal, 16).padding(.bottom, 10)
                 }
                 Divider()
                 if section == "Runtime" { runtimeView }
@@ -80,53 +100,64 @@ struct ContentView: View {
             .safeAreaInset(edge: .top, spacing: 0) { BackupActivityView(controller: runtime.backups) }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .navigationTitle("macOSDocker")
-            .navigationSplitViewColumnWidth(min: 480, ideal: 560, max: 900)
+            .navigationSplitViewColumnWidth(min: 480, ideal: 740, max: .infinity)
         } detail: {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(String(localized: "Details / Ausgabe")).font(.headline)
                     Spacer()
-                    Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(section == "Befehle" ? launcher.output : runtime.details, forType: .string) } label: { Image(systemName: "doc.on.doc") }
-                }
-                GeometryReader { geometry in
-                    ScrollView(.vertical) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            if section != "Befehle", let id = runtime.selectedContainerID {
-                                if runtime.containerDetailMode == .resources {
-                                    ContainerMetricsView(containerID: id).id(id)
-                                        .frame(width: geometry.size.width)
-                                } else if runtime.containerDetailMode == .summary {
-                                    ContainerSummaryView(data: runtime.containerSummary)
-                                        .frame(width: geometry.size.width)
+                    Button(String(localized: "Ausgabe kopieren"), systemImage: "doc.on.doc") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(section == "Befehle" ? launcher.output : runtime.details, forType: .string)
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(String(localized: "Ausgabe kopieren"))
+                    .disabled((section == "Befehle" ? launcher.output : runtime.details).isEmpty)
+                }.padding(.horizontal, 16).padding(.vertical, 13)
+                Divider()
+                if section != "Befehle", runtime.details.isEmpty, runtime.selectedContainerID == nil,
+                   runtime.inventorySummary == nil, runtime.guestSummary == nil {
+                    emptyState(String(localized: "Details / Ausgabe"), systemImage: "sidebar.right",
+                               description: String(localized: "Objekt auswählen, um Details zu sehen."))
+                } else {
+                    GeometryReader { geometry in
+                        let width = max(0, geometry.size.width - 32)
+                        ScrollView(.vertical) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                if section != "Befehle", let id = runtime.selectedContainerID {
+                                    if runtime.containerDetailMode == .resources {
+                                        ContainerMetricsView(containerID: id).id(id)
+                                            .frame(width: width)
+                                    } else if runtime.containerDetailMode == .summary {
+                                        ContainerSummaryView(data: runtime.containerSummary)
+                                            .frame(width: width)
+                                    }
                                 }
+                                if section != "Befehle", let summary = runtime.inventorySummary {
+                                    InventorySummaryView(summary: summary, containers: runtime.containers).frame(width: width)
+                                }
+                                if section != "Befehle", let data = runtime.guestSummary {
+                                    GuestSummaryView(data: data).frame(width: width)
+                                }
+                                Text(section == "Befehle" ? launcher.output : runtime.details)
+                                    .font(.system(.caption, design: .monospaced))
+                                    .textSelection(.enabled)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(12)
+                                    .frame(width: width, alignment: .leading)
+                                    .dashboardCard()
                             }
-                            if section != "Befehle", let summary = runtime.inventorySummary {
-                                InventorySummaryView(summary: summary).frame(width: geometry.size.width)
-                            }
-                            if section != "Befehle", let data = runtime.guestSummary {
-                                GuestSummaryView(data: data).frame(width: geometry.size.width)
-                            }
-                            Text(section == "Befehle" ? launcher.output : (runtime.details.isEmpty ? String(localized: "Objekt auswählen, um Details zu sehen.") : runtime.details))
-                                .font(.system(.caption, design: .monospaced)).textSelection(.enabled)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(width: geometry.size.width, alignment: .leading)
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
-                        .frame(minWidth: geometry.size.width, minHeight: geometry.size.height, alignment: .topLeading)
                     }
                 }
-            }.padding().navigationSplitViewColumnWidth(min: 280, ideal: 360, max: 800)
+            }
+            .background(Color(nsColor: .windowBackgroundColor))
+            .navigationSplitViewColumnWidth(min: 280, ideal: 390, max: 520)
         }
         .frame(minWidth: 1050, minHeight: 650)
-        .toolbar {
-            Button(runtime.running ? String(localized: "Stoppen") : String(localized: "Starten"), systemImage: runtime.running ? "stop.fill" : "play.fill") {
-                runtime.perform { if runtime.running { try await runtime.stop() } else { try await runtime.start() } }
-            }.disabled(runtime.busy || runtime.commandRunning || runtime.engineMaintenance)
-            Button(String(localized: "VM neu starten"), systemImage: "arrow.clockwise") {
-                runtime.perform { try await runtime.restart() }
-            }.disabled(!runtime.running || runtime.busy || runtime.commandRunning || runtime.engineMaintenance)
-                .help(String(localized: "VM neu starten"))
-            Button(String(localized: "Terminal"), systemImage: "terminal") { runtime.perform { try runtime.terminal() } }.disabled(!runtime.running || runtime.engineMaintenance)
-        }
+        .toolbar { dashboardToolbar }
         .sheet(isPresented: Binding(get: { creation != nil }, set: { if !$0 { creation = nil } })) {
             CreateResourceView(kind: creation ?? "Container").environmentObject(runtime)
         }
@@ -140,29 +171,81 @@ struct ContentView: View {
             Button(String(localized: "OK")) { runtime.error = nil }
         } message: { Text(runtime.error ?? "") }
         .confirmationDialog(deletion?.title ?? String(localized: "Löschen?"), isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), titleVisibility: .visible) {
-            Button(String(localized: "Löschen"), role: .destructive) {
+            Button(String(localized: "Löschen"), systemImage: "trash", role: .destructive) {
                 guard let request = deletion else { return }
-                runtime.perform {
-                    if let id = request.containerID { try await runtime.deleteContainer(id) }
-                    else { try await runtime.mutate("DELETE", request.endpoint) }
+                switch request.target {
+                case .containers(let ids): performContainerBatch(.delete, ids: ids)
+                case .resources(let items): deleteResources(items)
+                case .endpoint(let endpoint): runtime.perform { try await runtime.mutate("DELETE", endpoint) }
                 }
             }
+        } message: {
+            if let message = deletion?.message { Text(message) }
         }
     }
+    @ToolbarContentBuilder private var dashboardToolbar: some ToolbarContent {
+        ToolbarItemGroup {
+            Button(runtime.running ? String(localized: "Stoppen") : String(localized: "Starten"), systemImage: runtime.running ? "stop.fill" : "play.fill") {
+                runtime.perform { if runtime.running { try await runtime.stop() } else { try await runtime.start() } }
+            }
+            .buttonStyle(.automatic)
+            .disabled(runtime.busy || runtime.commandRunning || runtime.engineMaintenance)
+            Button(String(localized: "VM neu starten"), systemImage: "arrow.clockwise") {
+                runtime.perform { try await runtime.restart() }
+            }
+            .buttonStyle(.automatic)
+            .disabled(!runtime.running || runtime.busy || runtime.commandRunning || runtime.engineMaintenance)
+            .help(String(localized: "VM neu starten"))
+        }
+        ToolbarItem {
+            ActionButtons(spacing: 6) {
+                Button {
+                    runtime.perform { try runtime.terminal() }
+                } label: {
+                    terminalToolbarLabel("Docker")
+                }
+                .accessibilityLabel(String(localized: "Docker-Terminal öffnen"))
+                .disabled(!runtime.running || runtime.engineMaintenance)
+                .help(String(localized: "Docker-Terminal öffnen"))
+                Button {
+                    runtime.perform { try runtime.openVMTerminal() }
+                } label: {
+                    terminalToolbarLabel("Linux VM")
+                }
+                .accessibilityLabel(String(localized: "Linux-VM-Terminal öffnen"))
+                .disabled(!runtime.canQueryDocker || !runtime.vmTerminalAvailable)
+                .help(runtime.running && !runtime.vmTerminalAvailable
+                      ? String(localized: "Für diese App-Version bitte unter Runtime das Basisimage aktualisieren.")
+                      : String(localized: "Linux-VM-Terminal öffnen"))
+            }
+            .buttonStyle(.automatic)
+        }
+    }
+
+    private func terminalToolbarLabel(_ title: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "terminal")
+            Text(verbatim: title).font(.callout)
+        }
+        .fixedSize()
+    }
+
     @ViewBuilder private func portLinks(_ ports: [DockerPort], running: Bool) -> some View {
         ForEach(ports) { port in
             if port.browserCapable {
                 Button { runtime.perform { try await runtime.openPort(port) } } label: {
                     Label(port.label, systemImage: "arrow.up.right.square")
                 }
-                .buttonStyle(.borderless).font(.caption).disabled(!running)
+                .buttonStyle(DashboardHoverButtonStyle(base: BorderedButtonStyle())).controlSize(.mini).font(.caption2).disabled(!running)
                 .help(String(localized: "Veröffentlichten Port auf der VM im Browser öffnen. Der Dienst muss HTTP oder HTTPS anbieten."))
                 .contextMenu {
                     Button(String(localized: "Mit HTTP öffnen")) { runtime.perform { try await runtime.openPort(port, scheme: "http") } }
                     Button(String(localized: "Mit HTTPS öffnen")) { runtime.perform { try await runtime.openPort(port, scheme: "https") } }
                 }
             } else {
-                Text(port.label).font(.caption).foregroundStyle(.secondary)
+                Button(port.label, action: {})
+                    .buttonStyle(DashboardHoverButtonStyle(base: BorderedButtonStyle())).controlSize(.mini).font(.caption2)
+                    .disabled(true)
                     .help(String(localized: "Dieser Port ist nur an die Loopback-Adresse der VM gebunden."))
             }
         }
@@ -171,111 +254,439 @@ struct ContentView: View {
     private func icon(_ name: String) -> String {
         ["Backups": "externaldrive.badge.timemachine", "Builds": "hammer", "Container": "shippingbox", "Images": "square.stack.3d.up", "Volumes": "externaldrive", "Netzwerke": "network", "Mac-Freigaben": "folder", "Runtime": "server.rack", "Befehle": "terminal"][name] ?? "circle"
     }
-    @ViewBuilder private var resources: some View {
-        List {
-            switch section {
-            case "Container":
-                ForEach(runtime.containers) { item in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Circle().fill(item.State == "running" ? .green : .gray).frame(width: 8, height: 8)
-                            Text(item.name).font(.headline)
-                            Spacer()
-                            if let activity = runtime.containerActivities[item.id] {
-                                ProgressView().controlSize(.small)
-                                Text(activity).foregroundStyle(.secondary)
-                            } else {
-                                Text(AppText.containerState(item.State)).foregroundStyle(.secondary)
-                            }
-                        }
-                        Text(item.Image).font(.caption).foregroundStyle(.secondary)
-                        if runtime.containerActivities[item.id] == nil { Text(item.Status).font(.caption) }
-                        let ports = DockerPort.publishedTCP(item.Ports ?? [])
-                        if !ports.isEmpty {
-                            ViewThatFits(in: .horizontal) {
-                                HStack { portLinks(ports, running: item.State == "running") }
-                                VStack(alignment: .leading, spacing: 4) { portLinks(ports, running: item.State == "running") }
-                            }
-                        }
+    private func sectionColor(_ name: String) -> Color {
+        switch name {
+        case "Container": .blue
+        case "Images": .indigo
+        case "Volumes": .teal
+        case "Netzwerke": .cyan
+        case "Builds": .orange
+        case "Backups": .green
+        case "Mac-Freigaben": .blue
+        case "Befehle": .purple
+        default: .accentColor
+        }
+    }
 
-                        HStack {
-                            Button(item.State == "running" ? String(localized: "Stop") : String(localized: "Start")) { runtime.perform { try await runtime.mutate("POST", "/containers/\(item.id)/\(item.State == "running" ? "stop" : "start")") } }
-                            Button(String(localized: "Restart")) { runtime.perform { try await runtime.mutate("POST", "/containers/\(item.id)/restart") } }
-                            Button(String(localized: "Logs")) { runtime.perform { try await runtime.logs(item.id) } }
-                            Button(String(localized: "Terminal")) { runtime.perform { try runtime.terminal(item) } }.disabled(item.State != "running")
-                            Menu {
-                                Button(String(localized: "Details, Ports und Mounts")) { runtime.perform { try await runtime.inspect("/containers/\(item.id)/json") } }
-                                Button(String(localized: "Ressourcenverbrauch")) { runtime.perform { try await runtime.inspect("/containers/\(item.id)/stats?stream=false&one-shot=true") } }
-                                Button(String(localized: "Löschen …"), role: .destructive) { deletion = DeleteRequest(title: String(localized: "Container \(item.name) löschen? Falls er läuft, wird er zuerst gestoppt."), endpoint: "/containers/\(item.id)", containerID: item.id) }.disabled(runtime.busy)
-                            } label: { Image(systemName: "ellipsis") }
-                        }.controlSize(.small).disabled(runtime.containerActivities[item.id] != nil)
-                    }.padding(.vertical, 8).contentShape(Rectangle())
-                        .onTapGesture { runtime.perform { try await runtime.inspect("/containers/\(item.id)/json") } }
+    @ViewBuilder private var resources: some View {
+        ScrollView {
+            LazyVStack(spacing: 6) {
+                switch section {
+                case "Container": containerCards
+                case "Images": imageCards
+                case "Volumes": volumeCards
+                case "Netzwerke": networkCards
+                default: EmptyView()
                 }
-            case "Images":
-                ForEach(runtime.images) { item in
-                    HStack {
-                        VStack(alignment: .leading) { Text(item.name).font(.headline); Text(ByteCountFormatter.string(fromByteCount: item.Size, countStyle: .file)).foregroundStyle(.secondary) }
-                        Spacer()
-                        Button(String(localized: "Details")) { runtime.perform { try await runtime.inspect("/images/\(item.id)/json") } }
-                        Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Image \(item.name) löschen?"), endpoint: "/images/\(item.id)") } label: { Image(systemName: "trash") }
-                    }.padding(.vertical, 6).contentShape(Rectangle())
-                        .onTapGesture { runtime.perform { try await runtime.inspect("/images/\(item.id)/json") } }
-                }
-            case "Volumes":
-                ForEach(runtime.volumes) { item in
-                    HStack {
-                        VStack(alignment: .leading) { Text(item.Name).font(.headline); Text(item.Driver).foregroundStyle(.secondary) }
-                        Spacer()
-                        Button(String(localized: "Im Finder öffnen")) {
-                            runtime.perform { try await runtime.openVolumeInFinder(item.Name) }
-                        }.disabled(!runtime.running || runtime.volumeMountBusy || item.Driver != "local")
-                        Button(String(localized: "Details / Nutzung")) { showVolumeDetails(item.Name) }
-                        Button { renamingVolume = item } label: { Image(systemName: "pencil") }
-                            .help(String(localized: "Volume umbenennen"))
-                            .accessibilityLabel(String(localized: "Volume umbenennen"))
-                            .disabled(runtime.busy || runtime.commandRunning || item.Driver != "local")
-                        Button { runtime.toggleAutomaticVolume(item.Name) } label: {
-                            Image(systemName: runtime.automaticallyMountsVolume(item.Name) ? "externaldrive.badge.checkmark" : "externaldrive.badge.plus")
-                                .foregroundStyle(runtime.automaticallyMountsVolume(item.Name) ? Color.accentColor : Color.secondary)
-                        }
-                        .help(runtime.automaticVolumeErrors[item.Name] ?? String(localized: "Nach dem VM-Start automatisch per SMB einbinden"))
-                        .accessibilityLabel(String(localized: "Nach dem VM-Start automatisch per SMB einbinden"))
-                        .accessibilityValue(runtime.automaticallyMountsVolume(item.Name) ? String(localized: "Ein") : String(localized: "Aus"))
-                        .disabled(runtime.busy || runtime.volumeMountBusy || item.Driver != "local")
-                        Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Volume \(item.Name) und seine Daten endgültig löschen?"), endpoint: "/volumes/\(item.Name)") } label: { Image(systemName: "trash") }
-                    }.padding(.vertical, 6).contentShape(Rectangle())
-                        .onTapGesture { showVolumeDetails(item.Name) }
-                }
-            case "Netzwerke":
-                ForEach(runtime.networks) { item in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(item.Name).font(.headline)
-                            Text(item.Driver).foregroundStyle(.secondary)
-                            if item.Driver == "macvlan" && !runtime.networkAvailable(item) {
-                                Text(runtime.macvlanUnavailableReason).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        .foregroundStyle(runtime.networkAvailable(item) ? Color.primary : Color.secondary)
-                        Spacer()
-                        Button(String(localized: "Subnetze / Container")) { runtime.perform { try await runtime.inspect("/networks/\(item.id)") } }
-                        Button { renamingNetwork = item } label: { Image(systemName: "pencil") }
-                            .help(String(localized: "Netzwerk umbenennen"))
-                            .accessibilityLabel(String(localized: "Netzwerk umbenennen"))
-                            .disabled(!runtime.networkAvailable(item) || runtime.busy || runtime.commandRunning || ["bridge", "host", "none"].contains(item.Name) || !["bridge", "macvlan", "ipvlan"].contains(item.Driver))
-                        Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Netzwerk \(item.Name) löschen?"), endpoint: "/networks/\(item.id)") } label: { Image(systemName: "trash") }
-                    }.padding(.vertical, 6).contentShape(Rectangle())
-                        .onTapGesture { runtime.perform { try await runtime.inspect("/networks/\(item.id)") } }
-                }
-            default: EmptyView()
-            }
-        }.overlay(alignment: .topLeading) {
+            }.padding(.horizontal, 16).padding(.vertical, 10)
+        }
+        .focusable()
+        .focused($resourcesFocused)
+        .focusEffectDisabled()
+        .onKeyPress(characters: CharacterSet(charactersIn: "aA")) { key in
+            guard key.modifiers.contains(.command) else { return .ignored }
+            resourceSelection = Set(resourceIDs)
+            selectionAnchor = resourceIDs.first
+            return .handled
+        }
+        .onKeyPress(.upArrow) { moveResourceSelection(by: -1, extend: NSEvent.modifierFlags.contains(.shift)) }
+        .onKeyPress(.downArrow) { moveResourceSelection(by: 1, extend: NSEvent.modifierFlags.contains(.shift)) }
+        .onChange(of: section) { _, _ in
+            resourceSelection = []
+            selectionAnchor = nil
+            selectionCursor = nil
+        }
+        .onChange(of: resourceIDs) { _, ids in
+            resourceSelection.formIntersection(ids)
+        }
+        .onChange(of: resourceSelection) { _, ids in
+            if ids.count == 1, let id = ids.first { inspectResource(id) }
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+        .overlay(alignment: .topLeading) {
             if (section == "Container" && runtime.containers.isEmpty) || (section == "Images" && runtime.images.isEmpty) || (section == "Volumes" && runtime.volumes.isEmpty) {
                 emptyState(String(localized: "Noch keine Objekte"), systemImage: icon(section), description: String(localized: "Über + erstellen oder Docker CLI / Compose verwenden."))
             }
         }
     }
+    private var containerCards: some View {
+        ForEach(runtime.containers) { item in
+            let activity = runtime.containerActivities[item.id]
+            let ports = DockerPort.publishedTCP(item.Ports ?? [])
+            ContainerCardLayout {
+                VStack(alignment: .leading, spacing: 4) {
+                    resourceTitle(item.name, section: "Container")
+                    Text(item.Image).font(.caption).foregroundStyle(.secondary)
+                    if activity == nil { Text(item.Status).font(.caption) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    DashboardStatus(title: activity ?? AppText.containerState(item.State),
+                                    color: activity != nil ? .accentColor : item.State == "running" ? .green : .secondary,
+                                    working: activity != nil)
+                    if !ports.isEmpty {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            portLinks(ports, running: item.State == "running")
+                        }
+                    }
+                }
+
+                ActionButtons(spacing: 5) {
+                    let running = item.State == "running"
+                    iconAction(running ? String(localized: "Stop") : String(localized: "Start"),
+                                    symbol: running ? "stop.fill" : "play.fill",
+                                    tint: running ? .orange : .green) {
+                        runtime.perform { try await runtime.mutate("POST", "/containers/\(item.id)/\(running ? "stop" : "start")") }
+                    }
+                    iconAction(String(localized: "Restart"), symbol: "arrow.clockwise") {
+                        runtime.perform { try await runtime.mutate("POST", "/containers/\(item.id)/restart") }
+                    }
+                    iconAction(String(localized: "Logs"), symbol: "text.alignleft") {
+                        runtime.perform { try await runtime.logs(item.id) }
+                    }
+                    iconAction(String(localized: "Terminal"), symbol: "terminal") {
+                        runtime.perform { try runtime.terminal(item) }
+                    }.disabled(!running)
+                    iconAction(String(localized: "Details, Ports und Mounts"), symbol: "info.circle") {
+                        runtime.perform { try await runtime.inspect("/containers/\(item.id)/json") }
+                    }
+                    iconAction(String(localized: "Ressourcenverbrauch"), symbol: "chart.xyaxis.line") {
+                        runtime.perform { try await runtime.inspect("/containers/\(item.id)/stats?stream=false&one-shot=true") }
+                    }
+                    iconAction(String(localized: "Löschen …"), symbol: "trash", role: .destructive) {
+                        confirmContainerDeletion([item.id])
+                    }.disabled(runtime.busy)
+                }.controlSize(.small).disabled(containerBatchInProgress || runtime.containerActivities[item.id] != nil)
+            }
+            .inventoryCard(selected: resourceSelection.contains(item.id), select: { selectResource(item.id, modifiers: $0) }) {
+                containerSelectionMenu(contextIDs(for: item.id))
+            }
+        }
+    }
+
+    private var imageCards: some View {
+        ForEach(runtime.images) { item in
+            CompactInventoryRow {
+                VStack(alignment: .leading, spacing: 2) {
+                    resourceTitle(item.name, section: "Images")
+                    let size = ByteCountFormatter.string(fromByteCount: item.Size, countStyle: .file)
+                    containerUsage(runtime.containers.filter { $0.ImageID == item.id }, metadata: size)
+                }
+            } actions: {
+                ActionButtons {
+                    Button(String(localized: "Details"), systemImage: "info.circle") {
+                        runtime.perform { try await runtime.inspect("/images/\(item.id)/json") }
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(String(localized: "Details"))
+                    Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Image \(item.name) löschen?"), endpoint: "/images/\(item.id)") } label: { DashboardTrashIcon() }.accessibilityLabel(String(localized: "Löschen …"))
+                }.controlSize(.small)
+            }
+            .inventoryCard(selected: resourceSelection.contains(item.id), select: { selectResource(item.id, modifiers: $0) }) {
+                resourceSelectionMenu(contextIDs(for: item.id))
+            }
+        }
+    }
+
+    private var volumeCards: some View {
+        ForEach(runtime.volumes) { item in
+            CompactInventoryRow {
+                VStack(alignment: .leading, spacing: 2) {
+                    resourceTitle(item.Name, section: "Volumes")
+                    containerUsage(runtime.containers.filter { $0.usesVolume(item.Name) }, metadata: item.Driver)
+                }
+            } actions: {
+                ActionButtons {
+                    Button(String(localized: "Im Finder öffnen"), systemImage: "folder") {
+                        runtime.perform { try await runtime.openVolumeInFinder(item.Name) }
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(String(localized: "Im Finder öffnen"))
+                    .disabled(!runtime.running || runtime.volumeMountBusy || item.Driver != "local")
+                    Button(String(localized: "Details / Nutzung"), systemImage: "info.circle") {
+                        showVolumeDetails(item.Name)
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(String(localized: "Details / Nutzung"))
+                    Button { renamingVolume = item } label: { Image(systemName: "pencil") }
+                        .help(String(localized: "Volume umbenennen"))
+                        .accessibilityLabel(String(localized: "Volume umbenennen"))
+                        .disabled(runtime.busy || runtime.commandRunning || item.Driver != "local")
+                    Button { runtime.toggleAutomaticVolume(item.Name) } label: {
+                        Image(systemName: runtime.automaticallyMountsVolume(item.Name) ? "externaldrive.badge.checkmark" : "externaldrive.badge.plus")
+                            .foregroundStyle(runtime.automaticallyMountsVolume(item.Name) ? Color.accentColor : Color.secondary)
+                    }
+                    .help(runtime.automaticVolumeErrors[item.Name] ?? String(localized: "Nach dem VM-Start automatisch per SMB einbinden"))
+                    .accessibilityLabel(String(localized: "Nach dem VM-Start automatisch per SMB einbinden"))
+                    .accessibilityValue(runtime.automaticallyMountsVolume(item.Name) ? String(localized: "Ein") : String(localized: "Aus"))
+                    .disabled(runtime.busy || runtime.volumeMountBusy || item.Driver != "local")
+                    Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Volume \(item.Name) und seine Daten endgültig löschen?"), endpoint: "/volumes/\(item.Name)") } label: { DashboardTrashIcon() }.accessibilityLabel(String(localized: "Löschen …"))
+                }.controlSize(.small)
+            }
+            .inventoryCard(selected: resourceSelection.contains(item.id), select: { selectResource(item.id, modifiers: $0) }) {
+                resourceSelectionMenu(contextIDs(for: item.id))
+            }
+        }
+    }
+
+    private var orderedNetworks: [DockerNetwork] {
+        DockerNetwork.builtInNames.compactMap { name in runtime.networks.first { $0.Name == name } }
+            + runtime.networks.filter { !$0.isBuiltIn }
+    }
+
+    private var networkCards: some View {
+        ForEach(orderedNetworks) { item in
+            CompactInventoryRow {
+                VStack(alignment: .leading, spacing: 2) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            resourceTitle(item.Name, section: "Netzwerke")
+                            Text(item.Driver).font(.caption).foregroundStyle(.secondary)
+                        }.fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 2) {
+                            resourceTitle(item.Name, section: "Netzwerke")
+                            Text(item.Driver).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    if item.Driver == "macvlan" && !runtime.networkAvailable(item) {
+                        Text(runtime.macvlanUnavailableReason).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .foregroundStyle(runtime.networkAvailable(item) ? Color.primary : Color.secondary)
+            } actions: {
+                ActionButtons {
+                    Button(String(localized: "Subnetze / Container"), systemImage: "info.circle") {
+                        runtime.perform { try await runtime.inspect("/networks/\(item.id)") }
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(String(localized: "Subnetze / Container"))
+                    Button { renamingNetwork = item } label: { Image(systemName: "pencil") }
+                        .help(String(localized: "Netzwerk umbenennen"))
+                        .accessibilityLabel(String(localized: "Netzwerk umbenennen"))
+                        .disabled(!runtime.networkAvailable(item) || runtime.busy || runtime.commandRunning || item.isBuiltIn || !["bridge", "macvlan", "ipvlan"].contains(item.Driver))
+                    Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Netzwerk \(item.Name) löschen?"), endpoint: "/networks/\(item.id)") } label: { DashboardTrashIcon() }.accessibilityLabel(String(localized: "Löschen …"))
+                        .disabled(item.isBuiltIn)
+                        .help(item.isBuiltIn ? String(localized: "Docker-Standardnetzwerke können nicht gelöscht werden.") : String(localized: "Löschen …"))
+                }.controlSize(.small)
+            }
+            .inventoryCard(selected: resourceSelection.contains(item.id), select: { selectResource(item.id, modifiers: $0) }) {
+                resourceSelectionMenu(contextIDs(for: item.id))
+            }
+        }
+    }
+
+    private var resourceIDs: [String] {
+        switch section {
+        case "Container": runtime.containers.map(\.id)
+        case "Images": runtime.images.map(\.id)
+        case "Volumes": runtime.volumes.map(\.id)
+        case "Netzwerke": orderedNetworks.map(\.id)
+        default: []
+        }
+    }
+
+    private func selectResource(_ id: String, modifiers: EventModifiers) {
+        resourcesFocused = true
+        if modifiers.contains(.shift), let range = resourceRange(to: id) {
+            if modifiers.contains(.command) { resourceSelection.formUnion(range) }
+            else { resourceSelection = range }
+        } else {
+            if modifiers.contains(.command) {
+                if resourceSelection.remove(id) == nil { resourceSelection.insert(id) }
+            } else {
+                resourceSelection = [id]
+            }
+            selectionAnchor = id
+        }
+        selectionCursor = id
+    }
+
+    private func resourceRange(to id: String) -> Set<String>? {
+        let ids = resourceIDs
+        guard let anchor = selectionAnchor, let start = ids.firstIndex(of: anchor),
+              let end = ids.firstIndex(of: id) else { return nil }
+        return Set(ids[min(start, end)...max(start, end)])
+    }
+
+    private func moveResourceSelection(by offset: Int, extend: Bool) -> KeyPress.Result {
+        let ids = resourceIDs
+        guard !ids.isEmpty else { return .ignored }
+        let index = selectionCursor.flatMap { ids.firstIndex(of: $0) }
+        let next = ids[index.map { min(max($0 + offset, 0), ids.count - 1) } ?? (offset > 0 ? 0 : ids.count - 1)]
+        if extend, let range = resourceRange(to: next) {
+            resourceSelection = range
+        } else {
+            resourceSelection = [next]
+            selectionAnchor = next
+        }
+        selectionCursor = next
+        return .handled
+    }
+
+    private func contextIDs(for id: String) -> Set<String> {
+        resourceSelection.contains(id) ? resourceSelection : [id]
+    }
+
+    private func inspectResource(_ id: String) {
+        guard resourceIDs.contains(id) else { return }
+        switch section {
+        case "Container": runtime.perform { try await runtime.inspect("/containers/\(id)/json") }
+        case "Images": runtime.perform { try await runtime.inspect("/images/\(id)/json") }
+        case "Volumes": showVolumeDetails(id)
+        case "Netzwerke": runtime.perform { try await runtime.inspect("/networks/\(id)") }
+        default: break
+        }
+    }
+
+    @ViewBuilder private func resourceSelectionMenu(_ ids: Set<String>) -> some View {
+        if ids.count == 1, let id = ids.first {
+            Button(String(localized: "Details"), systemImage: "info.circle") { inspectResource(id) }
+            if section == "Volumes", let volume = runtime.volumes.first(where: { $0.id == id }), volume.Driver == "local" {
+                Button(String(localized: "Im Finder öffnen"), systemImage: "folder") {
+                    runtime.perform { try await runtime.openVolumeInFinder(volume.Name) }
+                }.disabled(runtime.volumeMountBusy)
+                Button(String(localized: "Volume umbenennen"), systemImage: "pencil") { renamingVolume = volume }
+                    .disabled(runtime.busy || runtime.commandRunning)
+            }
+            if section == "Netzwerke", let network = runtime.networks.first(where: { $0.id == id }),
+               !network.isBuiltIn, ["bridge", "macvlan", "ipvlan"].contains(network.Driver) {
+                Button(String(localized: "Netzwerk umbenennen"), systemImage: "pencil") { renamingNetwork = network }
+                    .disabled(!runtime.networkAvailable(network) || runtime.busy || runtime.commandRunning)
+            }
+            Divider()
+        }
+        Button(String(localized: "Löschen …"), systemImage: "trash", role: .destructive) {
+            confirmResourceDeletion(ids)
+        }.disabled(!runtime.canQueryDocker || runtime.busy || containerBatchInProgress || deletableResources(ids).isEmpty)
+    }
+
+    private func deletableResources(_ ids: Set<String>) -> [ResourceDeletion] {
+        switch section {
+        case "Images":
+            runtime.images.filter { ids.contains($0.id) }
+                .map { ResourceDeletion(name: $0.name, endpoint: "/images/\($0.id)") }
+        case "Volumes":
+            runtime.volumes.filter { ids.contains($0.id) }
+                .map { ResourceDeletion(name: $0.Name, endpoint: "/volumes/\($0.id)") }
+        case "Netzwerke":
+            runtime.networks.filter { ids.contains($0.id) && !$0.isBuiltIn }
+                .map { ResourceDeletion(name: $0.Name, endpoint: "/networks/\($0.id)") }
+        default: []
+        }
+    }
+
+    private func confirmResourceDeletion(_ ids: Set<String>) {
+        let items = deletableResources(ids)
+        guard !items.isEmpty else { return }
+        let title = section == "Volumes" ? String(localized: "Ausgewählte Volumes und ihre Daten endgültig löschen?") :
+            String(localized: "Ausgewählte Objekte löschen?")
+        deletion = DeleteRequest(title: title, target: .resources(items), message: items.map(\.name).joined(separator: "\n"))
+    }
+
+    private func deleteResources(_ items: [ResourceDeletion]) {
+        guard runtime.canQueryDocker, !runtime.busy, !containerBatchInProgress else { return }
+        containerBatchInProgress = true
+        runtime.perform {
+            defer { containerBatchInProgress = false }
+            var failures: [String] = []
+            for item in items {
+                do { try await runtime.mutate("DELETE", item.endpoint) }
+                catch is CancellationError { throw CancellationError() }
+                catch { failures.append(item.name + ": " + error.localizedDescription) }
+            }
+            if !failures.isEmpty { throw AppFailure(message: failures.joined(separator: "\n")) }
+        }
+    }
+
+    private func resourceTitle(_ title: String, section: String) -> some View {
+        Label {
+            Text(verbatim: title.map(String.init).joined(separator: "\u{200B}"))
+                .font(.headline)
+                .accessibilityLabel(Text(verbatim: title))
+        } icon: {
+            Image(systemName: icon(section)).foregroundStyle(sectionColor(section))
+        }
+    }
+
+    private func iconAction(_ title: String, symbol: String, tint: Color? = nil, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        Button(role: role, action: action) {
+            Label(title, systemImage: symbol)
+                .labelStyle(.iconOnly)
+                .foregroundStyle(tint ?? (role == .destructive ? .red : .primary))
+                .frame(width: 22, height: 17)
+        }
+        .help(title)
+        .accessibilityLabel(title)
+    }
+
+    private func batchTargets(_ action: ContainerBatchAction, ids: Set<String>) -> [DockerContainer] {
+        guard runtime.canQueryDocker, !runtime.busy, !containerBatchInProgress else { return [] }
+        return runtime.containers.filter { item in
+            ids.contains(item.id) && runtime.containerActivities[item.id] == nil && action.applies(to: item.State)
+        }
+    }
+
+    @ViewBuilder private func containerSelectionMenu(_ ids: Set<String>) -> some View {
+        Button(String(localized: "Start"), systemImage: "play.fill") { performContainerBatch(.start, ids: ids) }
+            .disabled(batchTargets(.start, ids: ids).isEmpty)
+        Button(String(localized: "Stop"), systemImage: "stop.fill") { performContainerBatch(.stop, ids: ids) }
+            .disabled(batchTargets(.stop, ids: ids).isEmpty)
+        Button(String(localized: "Restart"), systemImage: "arrow.clockwise") { performContainerBatch(.restart, ids: ids) }
+            .disabled(batchTargets(.restart, ids: ids).isEmpty)
+        Divider()
+        Button(String(localized: "Löschen …"), systemImage: "trash", role: .destructive) { confirmContainerDeletion(ids) }
+            .disabled(batchTargets(.delete, ids: ids).isEmpty)
+    }
+
+    private func confirmContainerDeletion(_ ids: Set<String>) {
+        let targets = batchTargets(.delete, ids: ids)
+        guard !targets.isEmpty else { return }
+        if targets.count == 1, let item = targets.first {
+            deletion = DeleteRequest(title: String(localized: "Container \(item.name) löschen? Falls er läuft, wird er zuerst gestoppt."),
+                                     target: .containers([item.id]))
+        } else {
+            deletion = DeleteRequest(title: String(localized: "Ausgewählte Container löschen?"),
+                                     target: .containers(Set(targets.map(\.id))),
+                                     message: String(localized: "Laufende Container werden zuerst gestoppt.") + "\n\n" + targets.map(\.name).joined(separator: "\n"))
+        }
+    }
+
+    private func performContainerBatch(_ action: ContainerBatchAction, ids: Set<String>) {
+        let targets = batchTargets(action, ids: ids)
+        guard !targets.isEmpty else { return }
+        containerBatchInProgress = true
+        runtime.perform {
+            defer { containerBatchInProgress = false }
+            var failures: [String] = []
+            for item in targets {
+                do {
+                    if action == .delete {
+                        try await runtime.deleteContainer(item.id)
+                    } else {
+                        if item.State == "paused" {
+                            try await runtime.mutate("POST", "/containers/\(item.id)/unpause")
+                        }
+                        try await runtime.mutate("POST", "/containers/\(item.id)/\(action.rawValue)")
+                    }
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    if targets.count == 1 { throw error }
+                    failures.append(item.name + ": " + error.localizedDescription)
+                }
+            }
+            if !failures.isEmpty { throw AppFailure(message: failures.joined(separator: "\n")) }
+        }
+    }
+
+    private func containerUsage(_ containers: [DockerContainer], metadata: String) -> some View {
+        let names = containers.map(\.name).sorted().joined(separator: ", ")
+        let title = String(localized: "Verwendende Container")
+        let label = metadata + " · " + title + ": " + (names.isEmpty ? "—" : names)
+        return Text(label).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).help(label)
+    }
+
     private func showVolumeDetails(_ name: String) {
         runtime.perform {
             let volume = try await runtime.api.request("GET", "/volumes/\(name)")
@@ -283,19 +694,16 @@ struct ContentView: View {
             let encoded = String(decoding: filter, as: UTF8.self).addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
             let users = try await runtime.api.request("GET", "/containers/json?all=1&filters=\(encoded)")
             runtime.details = prettyJSON(volume) + String(localized: "\n\nVerwendende Container:\n") + prettyJSON(users)
-            runtime.inventorySummary = InventorySummary(section: "Volumes", data: volume, users: users)
+            runtime.inventorySummary = InventorySummary(section: "Volumes", data: volume)
         }
     }
     private func emptyState(_ title: String, systemImage: String, description: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: 28))
-                .foregroundStyle(.secondary)
-            Text(title).font(.title3.weight(.semibold))
-            Text(description).foregroundStyle(.secondary)
+        ContentUnavailableView {
+            Label(title, systemImage: systemImage)
+        } description: {
+            Text(description)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var sharesView: some View {
@@ -326,12 +734,25 @@ struct ContentView: View {
                         VStack(alignment: .leading) {
                             Text(share.path).textSelection(.enabled)
                             if let mount = runtime.shareMounts[share.path] { Text(String(localized: "VM-Pfad: ") + mount).font(.caption).foregroundStyle(.secondary).textSelection(.enabled) }
+                            if !runtime.shareExists(share) { Text(String(localized: "Ordner fehlt")).font(.caption).foregroundStyle(.orange) }
                             if share.automatic == true { Text(String(localized: "Automatisch hinzugefügt")).font(.caption).foregroundStyle(.secondary) }
                             HStack {
                                 Toggle(String(localized: "Nur lesen"), isOn: $share.readOnly).disabled(runtime.running || runtime.busy).onChange(of: share.readOnly) { runtime.applyShares() }
                                 Spacer()
-                                Button(String(localized: "Finder")) { NSWorkspace.shared.open(URL(fileURLWithPath: share.path)) }
-                                Button(String(localized: "Entfernen"), role: .destructive) { runtime.settings.shares.removeAll { $0.id == share.id }; runtime.applyShares() }.disabled(runtime.running || runtime.busy)
+                                ActionButtons {
+                                    Button(String(localized: "Im Finder öffnen"), systemImage: "folder") {
+                                        NSWorkspace.shared.open(URL(fileURLWithPath: share.path))
+                                    }
+                                    .labelStyle(.iconOnly)
+                                    .help(String(localized: "Im Finder öffnen"))
+                                    Button(role: .destructive) {
+                                        runtime.settings.shares.removeAll { $0.id == share.id }
+                                        runtime.applyShares()
+                                    } label: { DashboardTrashIcon() }
+                                    .help(String(localized: "Entfernen"))
+                                    .accessibilityLabel(String(localized: "Entfernen"))
+                                    .disabled(runtime.running || runtime.busy)
+                                }
                             }
                         }.padding(.vertical, 6)
                     }
@@ -504,7 +925,7 @@ struct ContentView: View {
                         Text(name == "desktop-linux" ? "Docker Desktop" : (name == "orbstack" ? "OrbStack" : (name == "macosdocker" ? "macOSDocker" : name))).tag(name)
                     }
                 }
-                HStack {
+                ActionButtons {
                     Button(String(localized: "Als Terminal-Standard verwenden")) {
                         runtime.perform { try await runtime.selectTerminalContext(terminalSelection) }
                     }.disabled(terminalSelection.isEmpty || runtime.commandRunning || runtime.busy)
@@ -523,7 +944,45 @@ struct ContentView: View {
     }
 }
 
-private struct DeleteRequest { let title: String; let endpoint: String; var containerID: String? = nil }
+private enum ContainerBatchAction: String {
+    case start, stop, restart, delete
+
+    func applies(to state: String) -> Bool {
+        switch self {
+        case .start: ["created", "exited"].contains(state)
+        case .stop: ["running", "paused", "restarting"].contains(state)
+        case .restart: ["created", "exited", "running", "paused", "restarting"].contains(state)
+        case .delete: state != "removing"
+        }
+    }
+}
+
+private struct ResourceDeletion {
+    let name: String
+    let endpoint: String
+}
+
+private struct DeleteRequest {
+    enum Target {
+        case containers(Set<String>)
+        case resources([ResourceDeletion])
+        case endpoint(String)
+    }
+
+    let title: String
+    let target: Target
+    var message: String? = nil
+
+    init(title: String, target: Target, message: String? = nil) {
+        self.title = title
+        self.target = target
+        self.message = message
+    }
+
+    init(title: String, endpoint: String) {
+        self.init(title: title, target: .endpoint(endpoint))
+    }
+}
 
 struct CreateResourceView: View {
     let kind: String
@@ -595,15 +1054,17 @@ struct CreateResourceView: View {
             if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
             HStack {
                 Spacer()
-                Button(String(localized: "Abbrechen")) { dismiss() }.disabled(working)
-                Button(working ? String(localized: "Bitte warten …") : String(localized: "Erstellen")) {
-                    working = true
-                    Task {
-                        do { try await create(); dismiss() }
-                        catch { self.error = error.localizedDescription }
-                        working = false
-                    }
-                }.buttonStyle(.borderedProminent).disabled(working || (kind == "Netzwerke" && networkCreation.driver == .macvlan && !runtime.macvlanAvailable))
+                ActionButtons {
+                    Button(String(localized: "Abbrechen")) { dismiss() }.disabled(working)
+                    Button(working ? String(localized: "Bitte warten …") : String(localized: "Erstellen")) {
+                        working = true
+                        Task {
+                            do { try await create(); dismiss() }
+                            catch { self.error = error.localizedDescription }
+                            working = false
+                        }
+                    }.buttonStyle(DashboardHoverButtonStyle(base: BorderedProminentButtonStyle())).disabled(working || (kind == "Netzwerke" && networkCreation.driver == .macvlan && !runtime.macvlanAvailable))
+                }
             }
         }.padding(24).frame(width: 560).onAppear { networkCreation.ipv6Enabled = runtime.settings.createsIPv6Containers }
     }

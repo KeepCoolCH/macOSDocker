@@ -109,12 +109,50 @@ extension RuntimeManager {
         } else { terminalStatus = String(localized: "Context bereit: docker --context macosdocker run …") }
     }
 
+    func openVMTerminal() throws {
+        guard running, vmTerminalAvailable else {
+            throw AppFailure(message: String(localized: "Für diese App-Version bitte unter Runtime das Basisimage aktualisieren."))
+        }
+        let script = """
+        #!/bin/zsh
+        /bin/rm -- "$0"
+        tty_state=$(/bin/stty -g </dev/tty) || exit 1
+        tty_size=$(/bin/stty size </dev/tty) || exit 1
+        zmodload zsh/net/socket || exit 1
+        zsocket \(shellQuote(vmTerminalPath)) || exit 1
+        terminal_fd=$REPLY
+        input_pid=
+        restore_terminal() {
+            if [[ -n $input_pid ]]; then
+                kill "$input_pid" 2>/dev/null
+                wait "$input_pid" 2>/dev/null
+            fi
+            /bin/stty "$tty_state" </dev/tty
+        }
+        trap restore_terminal EXIT
+        trap 'exit 0' HUP INT TERM
+        /usr/bin/printf '\\033]0;macOSDocker Linux VM\\007'
+        /bin/stty raw -echo </dev/tty || exit 1
+        /usr/bin/printf '%s\\n' "$tty_size" >&$terminal_fd || exit 1
+        /bin/cat </dev/tty >&$terminal_fd &
+        input_pid=$!
+        /bin/cat <&$terminal_fd
+        """ + "\n"
+        try openTerminalScript(script)
+    }
+
+    private func openTerminalScript(_ script: String) throws {
+        try FileManager.default.createDirectory(at: Self.socketDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        let command = Self.socketDirectory.appendingPathComponent("terminal-" + UUID().uuidString + ".command")
+        try script.write(to: command, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: command.path)
+        NSWorkspace.shared.open(command)
+    }
+
     func openDockerTerminal(arguments: [String]? = nil, directory: URL? = nil) throws {
         try DockerCLI.prepareConfiguration()
         let docker = try DockerCLI.executable()
         let workingDirectory = directory ?? FileManager.default.homeDirectoryForCurrentUser
-        try FileManager.default.createDirectory(at: Self.socketDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let command = Self.socketDirectory.appendingPathComponent("terminal-" + UUID().uuidString + ".command")
         let path = DockerCLI.environment(directory: workingDirectory)["PATH"] ?? "/usr/bin:/bin"
         var script = "#!/bin/zsh\nrm -- \"$0\"\ncd -- " + shellQuote(workingDirectory.path) + " || exit 1\n"
         script += "unset DOCKER_CONTEXT DOCKER_TLS_VERIFY DOCKER_CERT_PATH\nexport DOCKER_HOST=" + shellQuote("unix://" + dockerPath) + "\nexport PATH=" + shellQuote(path) + "\n"
@@ -124,8 +162,6 @@ extension RuntimeManager {
             script += "/usr/bin/printf '%s\\n' " + shellQuote(String(localized: "Docker-Befehl beendet. Dieses Terminal verwendet weiterhin macOSDocker.")) + "\n"
         } else { script += "/usr/bin/printf '%s\\n' " + shellQuote(String(localized: "macOSDocker-Terminal: docker run, docker compose, docker ps")) + "\n" }
         script += "exec /bin/zsh -f -i\n"
-        try script.write(to: command, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: command.path)
-        NSWorkspace.shared.open(command)
+        try openTerminalScript(script)
     }
 }

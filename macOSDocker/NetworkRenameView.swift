@@ -20,18 +20,20 @@ struct NetworkRenameView: View {
             if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
             HStack {
                 Spacer()
-                Button(String(localized: "Abbrechen")) { dismiss() }.keyboardShortcut(.cancelAction).disabled(working)
-                Button(String(localized: "Umbenennen")) {
-                    working = true; error = nil
-                    Task {
-                        do {
-                            try await runtime.renameNetwork(network.id, to: name.trimmingCharacters(in: .whitespacesAndNewlines))
-                            dismiss()
-                        } catch { self.error = error.localizedDescription }
-                        working = false
-                    }
-                }.keyboardShortcut(.defaultAction)
-                    .disabled(working || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name == network.Name)
+                ActionButtons {
+                    Button(String(localized: "Abbrechen")) { dismiss() }.keyboardShortcut(.cancelAction).disabled(working)
+                    Button(String(localized: "Umbenennen")) {
+                        working = true; error = nil
+                        Task {
+                            do {
+                                try await runtime.renameNetwork(network.id, to: name.trimmingCharacters(in: .whitespacesAndNewlines))
+                                dismiss()
+                            } catch { self.error = error.localizedDescription }
+                            working = false
+                        }
+                    }.keyboardShortcut(.defaultAction)
+                        .disabled(working || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name == network.Name)
+                }
             }
         }.padding(24).frame(width: 540).interactiveDismissDisabled(working)
             .onAppear { name = network.Name }

@@ -17,13 +17,17 @@ struct BackupView: View {
                 Text(String(localized: "Sichert Linux-System, Images, Container, Netzwerke und Docker-Volumes. Auf APFS wird die VM nach einer kurzen Klonphase wieder gestartet. Ohne Klonunterstützung bleibt sie während der Kopie gestoppt. Mac-Ordner und externe Volume-Treiber sind nicht enthalten."))
                     .font(.caption).foregroundStyle(.secondary)
                 LabeledContent(String(localized: "Zielordner")) { Text(controller.preferences.folder.isEmpty ? "—" : controller.preferences.folder).textSelection(.enabled) }
-                HStack {
+                ActionButtons {
                     Button(String(localized: "Backup-Ordner wählen …")) { controller.chooseFolder() }
-                    Button(String(localized: "Pfad löschen"), systemImage: "xmark.circle") { controller.clearFolder() }
+                    Button {
+                        controller.clearFolder()
+                    } label: {
+                        Label { Text(String(localized: "Pfad löschen")) } icon: { DashboardTrashIcon() }
+                    }
                         .disabled(controller.preferences.folder.isEmpty)
                         .help(String(localized: "Entfernt nur den Zielpfad und deaktiviert den Zeitplan. Vorhandene Backups bleiben erhalten."))
                 }
-                HStack {
+                ActionButtons {
                     Button(String(localized: "Jetzt sichern …")) { confirmBackup = true }.disabled(controller.preferences.folder.isEmpty)
                     Button(String(localized: "Backup öffnen …")) {
                         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false
@@ -72,14 +76,16 @@ struct BackupView: View {
                             Text(entry.manifest.automatic ? String(localized: "Automatisch") : String(localized: "Manuell")).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) } label: { Image(systemName: "folder") }
-                        Button(role: .destructive) { pendingDeletion = entry } label: { Image(systemName: "xmark.circle") }
-                            .help(String(localized: "Backup löschen"))
-                            .accessibilityLabel(String(localized: "Backup löschen"))
-                        if entry.manifest.kind == "volumes" {
-                            Button(String(localized: "Volume-Archive öffnen")) { NSWorkspace.shared.open(entry.url) }
-                        } else {
-                            Button(String(localized: "Wiederherstellen …")) { restoreURL = entry.url }
+                        ActionButtons {
+                            Button { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) } label: { Image(systemName: "folder") }
+                            Button(role: .destructive) { pendingDeletion = entry } label: { DashboardTrashIcon() }
+                                .help(String(localized: "Backup löschen"))
+                                .accessibilityLabel(String(localized: "Backup löschen"))
+                            if entry.manifest.kind == "volumes" {
+                                Button(String(localized: "Volume-Archive öffnen")) { NSWorkspace.shared.open(entry.url) }
+                            } else {
+                                Button(String(localized: "Wiederherstellen …")) { restoreURL = entry.url }
+                            }
                         }
                     }
                 }
@@ -106,7 +112,7 @@ struct BackupView: View {
         .disabled(!controller.available)
         .onAppear { controller.reload() }
         .confirmationDialog(String(localized: "Backup wirklich löschen?"), isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }), titleVisibility: .visible) {
-            Button(String(localized: "Löschen"), role: .destructive) {
+            Button(String(localized: "Löschen"), systemImage: "trash", role: .destructive) {
                 if let entry = pendingDeletion { controller.delete(entry) }
                 pendingDeletion = nil
             }
@@ -128,9 +134,8 @@ struct BackupView: View {
                 TextField(String(localized: "Neuer Volume-Name"), text: $importName)
                 Text(String(localized: "Bestehende Volumes werden nicht überschrieben. Nur vertrauenswürdige TAR-Archive importieren."))
                     .font(.caption)
-                HStack {
+                ActionButtons {
                     Button(String(localized: "Abbrechen")) { importURL = nil }
-                    Spacer()
                     Button(String(localized: "Importieren")) {
                         if let url = importURL { controller.importVolume(from: url, name: importName) }
                         importURL = nil

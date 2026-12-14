@@ -3,11 +3,11 @@ import SwiftUI
 struct InventorySummary {
     let section: String
     let data: Data
-    var users: Data? = nil
 }
 
 struct InventorySummaryView: View {
     let summary: InventorySummary
+    let containers: [DockerContainer]
     private var root: [String: Any] {
         (try? JSONSerialization.jsonObject(with: summary.data)) as? [String: Any] ?? [:]
     }
@@ -29,6 +29,9 @@ struct InventorySummaryView: View {
                     row(String(localized: "Arbeitsverzeichnis"), value: config["WorkingDir"] as? String)
                     row(String(localized: "Benutzer"), value: config["User"] as? String)
                 }
+                if let imageID = root["Id"] as? String {
+                    containerUsage(containers.filter { $0.ImageID == imageID })
+                }
             } else if summary.section == "Volumes" {
                 card(String(localized: "Volume")) {
                     Text(root["Name"] as? String ?? "—").bold()
@@ -38,13 +41,8 @@ struct InventorySummaryView: View {
                     row(String(localized: "Pfad in der VM"), value: root["Mountpoint"] as? String)
                     row(String(localized: "Erstellt"), value: root["CreatedAt"] as? String)
                 }
-                card(String(localized: "Verwendende Container")) {
-                    let users = summary.users.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [[String: Any]] ?? []
-                    let lines = users.map { item in
-                        let name = (item["Names"] as? [String])?.first?.trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? String((item["Id"] as? String ?? "").prefix(12))
-                        return name + " · " + AppText.containerState(item["State"] as? String ?? "")
-                    }.sorted()
-                    linesView(lines)
+                if let name = root["Name"] as? String {
+                    containerUsage(containers.filter { $0.usesVolume(name) })
                 }
             } else if summary.section == "Netzwerke" {
                 card(String(localized: "Netzwerk")) {
@@ -74,6 +72,12 @@ struct InventorySummaryView: View {
             }
         }.textSelection(.enabled)
     }
+    private func containerUsage(_ users: [DockerContainer]) -> some View {
+        card(String(localized: "Verwendende Container")) {
+            linesView(users.map { $0.name + " · " + AppText.containerState($0.State) }.sorted())
+        }
+    }
+
     private func row(_ title: String, value: String?) -> some View {
         Text(title + ": " + ((value?.isEmpty == false) ? value! : "—"))
     }
@@ -88,6 +92,6 @@ struct InventorySummaryView: View {
             Text(title).font(.caption.bold()).foregroundStyle(.secondary)
             content().font(.caption)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+            .dashboardCard()
     }
 }

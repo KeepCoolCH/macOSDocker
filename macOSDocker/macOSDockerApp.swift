@@ -36,6 +36,7 @@ private struct DashboardRoot: View {
     @ObservedObject var language: AppLanguage
     var body: some View {
         ContentView().environmentObject(runtime)
+            .buttonStyle(DashboardHoverButtonStyle(base: DefaultButtonStyle()))
             .alert(String(localized: "Sprache gespeichert"), isPresented: $language.restartRequired) {
                 Button(String(localized: "OK"), role: .cancel) { }
             } message: {
@@ -84,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 760),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
             window.title = "macOSDocker"
+            window.toolbarStyle = .unified
             window.identifier = NSUserInterfaceItemIdentifier("com.macOSDocker.dashboard")
             window.setFrameAutosaveName("macOSDocker.dashboard")
             window.isReleasedWhenClosed = false

@@ -93,6 +93,8 @@ struct RuntimeSettings: Codable {
 }
 
 struct ContainerMount: Decodable {
+    var Name: String? = nil
+    var `Type`: String? = nil
     let Source: String?
     let Destination: String
 }
@@ -104,11 +106,18 @@ struct DockerContainer: Decodable, Identifiable {
     let State: String
     let Status: String
     let Ports: [DockerPort]?
+    var ImageID: String? = nil
     var Mounts: [ContainerMount]? = nil
     var Labels: [String: String]? = nil
     var id: String { Id }
     var name: String { Names.first?.trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? String(Id.prefix(12)) }
 }
+extension DockerContainer {
+    func usesVolume(_ name: String) -> Bool {
+        Mounts?.contains { $0.Type == "volume" && $0.Name == name } == true
+    }
+}
+
 struct DockerImage: Decodable, Identifiable {
     let Id: String
     let RepoTags: [String]?
@@ -128,6 +137,8 @@ struct DockerNetwork: Decodable, Identifiable {
     let Name: String
     let Driver: String
     var id: String { Id }
+    static let builtInNames = ["host", "bridge", "none"]
+    var isBuiltIn: Bool { Self.builtInNames.contains(Name) }
 }
 
 func prettyJSON(_ data: Data) -> String {

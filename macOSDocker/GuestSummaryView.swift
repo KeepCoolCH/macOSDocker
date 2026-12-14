@@ -60,6 +60,6 @@ struct GuestSummaryView: View {
             Text(title).font(.caption.bold()).foregroundStyle(.secondary)
             content().font(.caption)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+            .dashboardCard()
     }
 }

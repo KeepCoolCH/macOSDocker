@@ -1,54 +1,6 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
-    "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave blank to use the automatic MAC address. Changes take effect the next time the VM starts."
-          }
-        }
-      }
-    },
-    "Bitte eine gültige Unicast-MAC-Adresse eingeben." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitte eine gültige Unicast-MAC-Adresse eingeben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter a valid unicast MAC address."
-          }
-        }
-      }
-    },
-    "VM-MAC-Adresse" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VM-MAC-Adresse"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VM MAC address"
-          }
-        }
-      }
-    },
     "\n\nVerwendende Container:\n" : {
       "localizations" : {
         "de" : {
@@ -657,6 +609,16 @@
         }
       }
     },
+    "Ausgabe kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy output"
+          }
+        }
+      }
+    },
     "Ausgabe und interaktive Eingabe sind im geöffneten Terminal verfügbar.\n" : {
       "localizations" : {
         "de" : {
@@ -669,6 +631,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Output and interactive input are available in the opened terminal.\n"
+          }
+        }
+      }
+    },
+    "Ausgewählte Container löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete selected containers?"
+          }
+        }
+      }
+    },
+    "Ausgewählte Objekte löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete selected items?"
+          }
+        }
+      }
+    },
+    "Ausgewählte Volumes und ihre Daten endgültig löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently delete the selected volumes and their data?"
+          }
+        }
+      }
+    },
+    "Auswählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
           }
         }
       }
@@ -1421,6 +1423,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter docker compose … up."
+          }
+        }
+      }
+    },
+    "Bitte eine gültige Unicast-MAC-Adresse eingeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte eine gültige Unicast-MAC-Adresse eingeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid unicast MAC address."
           }
         }
       }
@@ -3105,6 +3123,26 @@
         }
       }
     },
+    "Docker-Standardnetzwerke können nicht gelöscht werden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docker default networks cannot be deleted."
+          }
+        }
+      }
+    },
+    "Docker-Terminal öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Docker Terminal"
+          }
+        }
+      }
+    },
     "Docker-Update fehlgeschlagen. Die Sicherung kann über Wiederherstellen zurückgespielt werden." : {
       "localizations" : {
         "de" : {
@@ -3522,6 +3560,7 @@
       }
     },
     "Finder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4850,6 +4889,16 @@
         }
       }
     },
+    "Laufende Container werden zuerst gestoppt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running containers will be stopped first."
+          }
+        }
+      }
+    },
     "Läuft" : {
       "localizations" : {
         "de" : {
@@ -4894,6 +4943,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runs while the menu bar app is open. Missed backups run when the runtime becomes available. Old automatic versions are removed only after a successful backup. Manual backups are retained."
+          }
+        }
+      }
+    },
+    "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave blank to use the automatic MAC address. Changes take effect the next time the VM starts."
           }
         }
       }
@@ -5038,6 +5103,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Linux VM"
+          }
+        }
+      }
+    },
+    "Linux-VM-Terminal öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Linux VM Terminal"
           }
         }
       }
@@ -6258,6 +6333,16 @@
         }
       }
     },
+    "Ordner fehlt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder missing"
+          }
+        }
+      }
+    },
     "Pausiert" : {
       "localizations" : {
         "de" : {
@@ -6462,6 +6547,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RAM limit: "
+          }
+        }
+      }
+    },
+    "Ressourcen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resources"
           }
         }
       }
@@ -7954,6 +8049,22 @@
         }
       }
     },
+    "VM-MAC-Adresse" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM-MAC-Adresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM MAC address"
+          }
+        }
+      }
+    },
     "VM-Pfad: " : {
       "localizations" : {
         "de" : {
@@ -8350,6 +8461,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The existing Linux image is incomplete. Update the base image under Runtime."
+          }
+        }
+      }
+    },
+    "Weitere Aktionen" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More actions"
           }
         }
       }

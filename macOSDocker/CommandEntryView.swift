@@ -155,7 +155,7 @@ struct CommandEntryView: View {
                             .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
                     }
                     .padding(10)
-                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+                    .dashboardCard()
                     VStack(alignment: .leading, spacing: 10) {
                         Text(launcher.kind == .yaml
                              ? String(localized: "Compose wird geprüft und mit up -d gestartet. Relative Pfade und .env beziehen sich auf den Arbeitsordner. Der Projektname bestimmt, welcher Stack erstellt oder aktualisiert wird.")
@@ -181,7 +181,7 @@ struct CommandEntryView: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
-                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+                    .dashboardCard()
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             if launcher.working { ProgressView().controlSize(.small) }
@@ -189,14 +189,16 @@ struct CommandEntryView: View {
                             Spacer()
                             if launcher.working { Button(String(localized: "Abbrechen"), role: .cancel) { launcher.cancel() } }
                             else {
-                                Button(String(localized: "Im Terminal starten")) { launcher.execute(runtime: runtime, inTerminal: true) }.disabled(!runtime.running || runtime.commandRunning)
-                                Button(String(localized: "Ausführen")) { launcher.execute(runtime: runtime) }.buttonStyle(.borderedProminent).disabled(!runtime.running || runtime.commandRunning)
+                                ActionButtons {
+                                    Button(String(localized: "Im Terminal starten")) { launcher.execute(runtime: runtime, inTerminal: true) }.disabled(!runtime.running || runtime.commandRunning)
+                                    Button(String(localized: "Ausführen")) { launcher.execute(runtime: runtime) }.buttonStyle(DashboardHoverButtonStyle(base: BorderedProminentButtonStyle())).disabled(!runtime.running || runtime.commandRunning)
+                                }
                             }
                         }
                         if !runtime.running { Text(String(localized: "Zuerst die Runtime starten.")).font(.caption).foregroundStyle(.orange) }
                     }
                     .padding(10)
-                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+                    .dashboardCard()
                 }.padding()
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }

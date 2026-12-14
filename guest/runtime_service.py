@@ -2,6 +2,7 @@
 import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import subprocess
@@ -56,6 +57,79 @@ CONTAINERS = Path('/var/lib/docker/containers')
 NETWORK_SYSCTL = Path('/proc/sys/net')
 
 
+def read_json(path, default):
+    try:
+        return json.loads(Path(path).read_text())
+    except FileNotFoundError:
+        return default
+
+
+def within(path, root):
+    return path == root or path.startswith(root + '/')
+
+
+def mac_bind_root(source, shares):
+    for entry in shares:
+        mount = entry.get('mount', '/mnt/macos/' + entry['key'])
+        if within(source, mount):
+            return mount
+    if source.startswith(('/Users/', '/Volumes/', '/macos/', '/mnt/macos/')):
+        return source
+    return None
+
+
+def guard_mac_bind_sources(args):
+    if 'create' not in args and 'run' not in args:
+        return
+    bundle = Path.cwd()
+    for index, arg in enumerate(args[:-1]):
+        if arg in ('--bundle', '-b'):
+            bundle = Path(args[index + 1])
+        elif arg.startswith('--bundle='):
+            bundle = Path(arg.split('=', 1)[1])
+    config = json.loads((bundle / 'config.json').read_text())
+    registry = '/var/lib/macosdocker/shares.json'
+    shares = read_json(registry, [])
+    mounts = {
+        re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), line.split()[4])
+        for line in Path('/proc/self/mountinfo').read_text().splitlines()
+        if line.split(' - ', 1)[1].split()[0] == 'virtiofs'
+    }
+    for mount in config.get('mounts', []):
+        source = mount.get('source', '')
+        if not source.startswith('/') or not ({'bind', 'rbind'} & set(mount.get('options', [])) or mount.get('type') == 'bind'):
+            continue
+        if source.startswith('/var/lib/docker/volumes/'):
+            parts = Path(source).parts
+            if len(parts) >= 7 and parts[6] == '_data':
+                options = read_json(Path(*parts[:6]) / 'opts.json', {}) or {}
+                device = options.get('MountDevice', '')
+                if {'bind', 'rbind'} & set(options.get('MountOpts', '').split(',')) and device.startswith('/'):
+                    source = os.path.join(device, *parts[7:])
+        if mac_bind_root(source, shares) is None:
+            continue
+        resolved = os.path.realpath(source)
+        if not os.path.exists(source) or not any(within(source, root) and within(resolved, root) for root in mounts):
+            raise RuntimeError('Mac bind source is missing or not mounted: ' + source)
+
+
+def prepare_mac_bind_settings():
+    shares = read_json('/var/lib/macosdocker/shares.json', [])
+    for path in CONTAINERS.glob('*/config.v2.json'):
+        value = json.loads(path.read_text())
+        changed = False
+        for mount in (value.get('MountPoints') or {}).values():
+            source = mount.get('Source') or ''
+            if mount.get('Type') == 'bind' and mac_bind_root(source, shares) is not None and not mount.get('SkipMountpointCreation'):
+                mount['SkipMountpointCreation'] = True
+                changed = True
+        if changed:
+            temporary = path.with_suffix('.runtime.tmp')
+            temporary.write_text(json.dumps(value) + '\n')
+            temporary.chmod(0o600)
+            temporary.replace(path)
+
+
 def prepare_container_settings():
     for path in CONTAINERS.glob('*/hostconfig.json'):
         value = json.loads(path.read_text())
@@ -76,6 +150,7 @@ def start(name):
         return
     if name == 'docker':
         prepare_container_settings()
+        prepare_mac_bind_settings()
     with open('/var/log/' + name + '.log', 'ab') as log:
         child = subprocess.Popen(SERVICES[name], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
     (RUN / (name + '.json')).write_text(json.dumps({'pid': child.pid, 'start': Path(f'/proc/{child.pid}/stat').read_text().split()[21]}))
@@ -127,6 +202,18 @@ def network(action):
 def main():
     RUN.mkdir(parents=True, exist_ok=True)
     executable = Path(sys.argv[0]).name
+    if executable == 'runc':
+        args = sys.argv[1:]
+        try:
+            guard_mac_bind_sources(args)
+        except (OSError, ValueError, RuntimeError) as error:
+            if '--log' in args:
+                index = args.index('--log') + 1
+                if index < len(args):
+                    with open(args[index], 'a') as log:
+                        log.write(json.dumps({'level': 'error', 'msg': str(error)}) + '\n')
+            raise
+        os.execv('/opt/docker/current/runc', ['runc', *args])
     if executable in ('ifup', 'ifdown'):
         name, action = 'networking', 'start' if executable == 'ifup' else 'stop'
     else:

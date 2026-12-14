@@ -7,9 +7,9 @@ mkdir -p "$OUTPUT"
 OUTPUT=$(CDPATH= cd -- "$OUTPUT" && pwd)
 KERNEL=$(CDPATH= cd -- "$KERNEL" && pwd)
 [ -f "$KERNEL/kernel.config" ] && grep -Eq "^CONFIG_IPV6=(y|m)$" "$KERNEL/kernel.config" && grep -q "^CONFIG_NF_TABLES_IPV6=y$" "$KERNEL/kernel.config" || { echo "An IPv6-capable kernel is required; run scripts/build-linux-kernel.sh first." >&2; exit 1; }
-VERSION=${DOCKER_ENGINE_VERSION:-29.10.1}
+VERSION=${DOCKER_ENGINE_VERSION:-29.10.2}
 HASH=${DOCKER_ENGINE_SHA256:-}
-if [ "$VERSION" = 29.10.1 ] && [ -z "$HASH" ]; then HASH=a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e; fi
+if [ "$VERSION" = 29.10.2 ] && [ -z "$HASH" ]; then HASH=99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f; fi
 [ -n "$HASH" ] || { printf "DOCKER_ENGINE_SHA256 is required for this version\n" >&2; exit 2; }
 case "$VERSION" in *[!0-9.]*|'') exit 2;; esac
 CONTAINER=${MINIMAL_BUILD_CONTAINER:-$(docker create --platform linux/arm64 debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3 sleep infinity)}

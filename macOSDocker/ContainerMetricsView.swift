@@ -80,6 +80,6 @@ struct ContainerMetricsView: View {
             .chartXScale(domain: (samples.last?.time ?? Date()).addingTimeInterval(-60)...(samples.last?.time ?? Date()))
             .frame(height: 40)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+            .dashboardCard()
     }
 }

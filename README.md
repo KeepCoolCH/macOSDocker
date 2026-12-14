@@ -4,7 +4,7 @@
 
 **macOSDocker** is a native macOS app for running and managing Docker containers on Apple Silicon. It includes its own lightweight Linux VM, Docker Engine, Docker CLI, Compose and Buildx, with a dashboard and quick controls in the menu bar.
 
-Current project version **1.0.4** | Build **5** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
+Current project version **1.0.5** | Build **6** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
 
 ---
 
@@ -12,9 +12,19 @@ Current project version **1.0.4** | Build **5** | Developed by **Kevin Tobler** 
 
 Run containers without installing Docker Desktop, OrbStack or a separate Linux distribution. The bundled Linux system uses Apple's Virtualization.framework for hardware-accelerated virtualization and VirtioFS for Mac folder sharing.
 
-[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.4)
+[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.5)
 
 ---
+
+## What's new in 1.0.5
+
+- **Docker 29.10.2.** Updated the bundled Docker Engine and macOS CLI.
+- **More compact dashboard.** Resource cards fit more entries on screen. Long names wrap, actions stay aligned, and published port buttons sit below the container status.
+- **Multi-selection and context menus.** Select multiple resources and access actions from their context menu. Container actions include starting, stopping, restarting and deleting a selection.
+- **Clearer resource usage.** Image and volume cards show which containers use them.
+- **Separate Docker and Linux VM terminals.** The toolbar provides direct access to Docker commands and the guest shell.
+- **Protected Docker networks.** The built-in `host`, `bridge` and `none` networks appear first and cannot be deleted from the dashboard.
+- **Missing Mac bind mounts.** The VM can start when a shared folder has been removed from the Mac. Containers that require the missing folder are prevented from starting.
 
 ## What's new in 1.0.4
 

@@ -10,6 +10,7 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
     @Published var state = String(localized: "Gestoppt")
     @Published var running = false
     @Published private(set) var automaticMacBindsAvailable = false
+    @Published private(set) var vmTerminalAvailable = false
     @Published private(set) var macvlanPolicyAvailable = false
     var macvlanAvailable: Bool { !effectiveBridgeID.isEmpty && macvlanPolicyAvailable }
     func networkAvailable(_ network: DockerNetwork) -> Bool { network.Driver != "macvlan" || macvlanAvailable }
@@ -98,6 +99,7 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
     }
     var dockerPath: String { Self.socketDirectory.appendingPathComponent("docker.sock").path }
     var terminalMountPath: String { Self.socketDirectory.appendingPathComponent("terminal-mounts.sock").path }
+    var vmTerminalPath: String { Self.socketDirectory.appendingPathComponent("vm-terminal.sock").path }
     var controlPath: String { Self.socketDirectory.appendingPathComponent("control.sock").path }
     var api: SocketHTTP { SocketHTTP(path: dockerPath) }
     var control: SocketHTTP { SocketHTTP(path: controlPath) }
@@ -402,13 +404,13 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
             multipleDirectorySharing = FileManager.default.fileExists(atPath: imageDirectory.appendingPathComponent("multiple-directory-sharing").path)
             if multipleDirectorySharing {
                 let device = VZVirtioFileSystemDeviceConfiguration(tag: "macos")
-                device.share = try multipleShare(settings.shares)
+                device.share = try multipleShare(settings.shares.filter(shareExists))
                 configuration.directorySharingDevices = [device]
             } else {
                 guard settings.shares.count <= 16 else { throw AppFailure(message: String(localized: "Für weitere Freigaben zuerst das Basisimage aktualisieren.")) }
                 configuration.directorySharingDevices = try (0..<16).map { index in
                     let device = VZVirtioFileSystemDeviceConfiguration(tag: "macos\(index)")
-                    if index < settings.shares.count { device.share = try singleShare(settings.shares[index]) }
+                    if index < settings.shares.count, shareExists(settings.shares[index]) { device.share = try singleShare(settings.shares[index]) }
                     return device
                 }
             }
@@ -439,7 +441,7 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
             }
             device.setSocketListener(mountServer.listener, forPort: 2378)
             guestMountServer = mountServer
-            for (path, port) in [(dockerPath, UInt32(2375)), (controlPath, UInt32(2376))] {
+            for (path, port) in [(dockerPath, UInt32(2375)), (controlPath, UInt32(2376)), (vmTerminalPath, UInt32(2379))] {
                 let relay = SocketRelay(path: path)
                 try relay.start { completion in
                     DispatchQueue.main.async {
@@ -475,9 +477,13 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
                 try await Task.sleep(for: .milliseconds(100))
             }
             macvlanPolicyAvailable = healthObject?["macvlanPolicyVersion"] as? Int == 1
+            vmTerminalAvailable = healthObject?["terminalVersion"] as? Int == 1
             automaticMacBindsAvailable = healthObject?["automaticMacBindsVersion"] as? Int == 1
             guard let healthObject else { throw AppFailure(message: String(localized: "Gastdienst nicht bereit. Bitte VM-Konsole prüfen.")) }
             guard healthObject["ipv6PolicyVersion"] as? Int == 1 else {
+                throw AppFailure(message: String(localized: "Für diese App-Version bitte unter Runtime das Basisimage aktualisieren."))
+            }
+            guard settings.shares.allSatisfy(shareExists) || healthObject["missingShareGuardVersion"] as? Int == 1 else {
                 throw AppFailure(message: String(localized: "Für diese App-Version bitte unter Runtime das Basisimage aktualisieren."))
             }
             guard !startStopRequested, token == generation else { throw CancellationError() }
@@ -630,6 +636,7 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
         terminalMountServer?.stop(); terminalMountServer = nil
         guestMountServer?.stop(); guestMountServer = nil
         automaticMacBindsAvailable = false
+        vmTerminalAvailable = false
         relays.forEach { $0.stop() }; relays.removeAll()
         vm = nil; running = false; stopping = false
         vmIPAddresses = []
@@ -652,9 +659,12 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
         }
     }
 
-    private func singleShare(_ share: HostShare) throws -> VZSingleDirectoryShare {
+    func shareExists(_ share: HostShare) -> Bool {
         var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: share.path, isDirectory: &isDirectory), isDirectory.boolValue else { throw AppFailure(message: String(localized: "Freigabe fehlt: \(share.path)")) }
+        return FileManager.default.fileExists(atPath: share.path, isDirectory: &isDirectory) && isDirectory.boolValue
+    }
+    private func singleShare(_ share: HostShare) throws -> VZSingleDirectoryShare {
+        guard shareExists(share) else { throw AppFailure(message: String(localized: "Freigabe fehlt: \(share.path)")) }
         return VZSingleDirectoryShare(directory: VZSharedDirectory(url: URL(fileURLWithPath: share.path), readOnly: share.readOnly))
     }
     private func multipleShare(_ shares: [HostShare]) throws -> VZMultipleDirectoryShare {
@@ -670,6 +680,7 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
         settings.shares.enumerated().map {
             var definition: [String: Any] = ["key": $0.element.key, "tag": multipleDirectorySharing ? "macos" : "macos\($0.offset)", "path": $0.element.path, "readonly": $0.element.readOnly]
             if multipleDirectorySharing { definition["directory"] = $0.element.key }
+            if !shareExists($0.element) { definition["available"] = false }
             return definition
         }
     }
@@ -708,18 +719,16 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
             guard settings.shares.starts(with: exportedShares) else { throw AppFailure(message: String(localized: "Bestehende Freigaben erst bei gestoppter VM verändern.")) }
             if multipleDirectorySharing {
                 guard let device = machine.directorySharingDevices.first as? VZVirtioFileSystemDevice else { throw AppFailure(message: String(localized: "VirtioFS-Gerät fehlt.")) }
-                device.share = try multipleShare(settings.shares)
+                device.share = try multipleShare(settings.shares.filter(shareExists))
             } else {
                 guard settings.shares.count <= machine.directorySharingDevices.count else { throw AppFailure(message: String(localized: "Für weitere Freigaben zuerst das Basisimage aktualisieren.")) }
                 for index in exportedShares.count..<settings.shares.count {
                     guard let device = machine.directorySharingDevices[index] as? VZVirtioFileSystemDevice else { throw AppFailure(message: String(localized: "VirtioFS-Gerät fehlt.")) }
-                    device.share = try singleShare(settings.shares[index])
+                    if shareExists(settings.shares[index]) { device.share = try singleShare(settings.shares[index]) }
                 }
             }
             exportedShares = settings.shares
             try await synchronizeShares()
-        } else {
-            for share in settings.shares { _ = try singleShare(share) }
         }
         try settings.save()
     }
@@ -842,6 +851,14 @@ final class RuntimeManager: NSObject, ObservableObject, VZVirtualMachineDelegate
             }
         }
         defer { if let activityID { containerActivities.removeValue(forKey: activityID) } }
+        if method == "DELETE", parts.count == 2, parts[0] == "networks" {
+            let path = String(endpoint.prefix { $0 != "?" })
+            let data = try await api.request("GET", path)
+            let network = try JSONDecoder().decode(DockerNetwork.self, from: data)
+            guard !network.isBuiltIn else {
+                throw AppFailure(message: String(localized: "Docker-Standardnetzwerke können nicht gelöscht werden."))
+            }
+        }
         if method == "DELETE", endpoint.hasPrefix("/volumes/") {
             let name = String(endpoint.dropFirst("/volumes/".count).split(separator: "?").first ?? "")
             try await volumeFinder.disconnect(only: name.removingPercentEncoding ?? name)

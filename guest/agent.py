@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Host-only management and transparent Docker transport over AF_VSOCK."""
 from concurrent.futures import ThreadPoolExecutor
+import errno
+import fcntl
 import http.server
 import ipaddress
 import json
 import os
+import pty
 import re
 import select
 import signal
 import socket
+import struct
 import subprocess
+import termios
 import threading
 import time
 from volume_smb import export_volume
@@ -162,6 +167,11 @@ def assign_mount_paths(shares, previous):
     for share in shares:
         target = Path(share['path'])
         old = existing.get(share['key'], {})
+        if share.get('available') is False and old:
+            if 'mount' in old:
+                share['mount'] = str(share_mount_path(old))
+                share['layout'] = old.get('layout', 1)
+            continue
         fallback = MOUNT_ROOT / share['path'].lstrip('/')
         reserved = target.parts[1] in RESERVED_ROOTS
         managed = old.get('path') == share['path'] and old.get('layout') == 2
@@ -224,6 +234,8 @@ def shares_sync(shares, start_docker=True):
         if any(path == s['path'] or path.startswith(s['path'] + '/') or s['path'].startswith(path + '/') or key == s['key'] or (tag != 'macos' and tag == s['tag']) for s in normalized):
             raise ValueError('Overlapping or duplicate shares')
         entry = {'key': key, 'tag': tag, 'path': path, 'readonly': bool(share.get('readonly', False))}
+        if share.get('available') is False:
+            entry['available'] = False
         if directory is not None:
             entry['directory'] = directory
         normalized.append(entry)
@@ -244,6 +256,8 @@ def shares_sync(shares, start_docker=True):
                 history.append(share)
         pending = cleanup_retired_shares(history, normalized, mounts)
         for share in normalized:
+            if share.get('available') is False:
+                continue
             source = share_mount_path(share)
             if source.is_symlink() or source.resolve() != source:
                 raise ValueError('Symlink in share mount path')
@@ -276,7 +290,7 @@ def shares_sync(shares, start_docker=True):
         temporary.replace(SHARE_HISTORY)
         if start_docker and not Path(docker_socket.BACKEND).exists():
             run('macosdocker-service', 'docker', 'start')
-    return {'mounted': normalized}
+    return {'mounted': [share for share in normalized if share.get('available') is not False]}
 
 
 def prepare_startup_network(config):
@@ -406,7 +420,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.respond(200, engine_update.status())
             if self.path != '/health':
                 return self.respond(404, {'message': 'Not found'})
-            self.respond(200, {'ready': True, 'ipv6PolicyVersion': 1, 'parallelStartupVersion': 1, 'automaticMacBindsVersion': 1, 'hostAccessVersion': 2, 'hostAccess': host_access.STATUS, 'bridgeMTUVersion': 1, 'bridgeMTU': bridge_mtu.STATUS, 'directRoutingVersion': 1, 'shareCleanupVersion': 1, 'engineUpdateVersion': 2, 'networkConfigurationVersion': 1, 'volumeSMBVersion': 1, 'volumeSMBLANVersion': 2, 'macvlanPolicyVersion': 1, 'dockerSocket': Path(docker_socket.BACKEND).exists(), 'addresses': json.loads(run('ip', '-j', 'address')), 'shares': json.loads(REGISTRY.read_text()) if REGISTRY.exists() else []})
+            self.respond(200, {'ready': True, 'terminalVersion': 1, 'ipv6PolicyVersion': 1, 'parallelStartupVersion': 1, 'automaticMacBindsVersion': 1, 'hostAccessVersion': 2, 'hostAccess': host_access.STATUS, 'bridgeMTUVersion': 1, 'bridgeMTU': bridge_mtu.STATUS, 'directRoutingVersion': 1, 'shareCleanupVersion': 1, 'missingShareGuardVersion': 1, 'engineUpdateVersion': 2, 'networkConfigurationVersion': 1, 'volumeSMBVersion': 1, 'volumeSMBLANVersion': 2, 'macvlanPolicyVersion': 1, 'dockerSocket': Path(docker_socket.BACKEND).exists(), 'addresses': json.loads(run('ip', '-j', 'address')), 'shares': json.loads(REGISTRY.read_text()) if REGISTRY.exists() else []})
         except Exception as error:
             self.respond(503, {'message': str(error)})
 
@@ -466,6 +480,85 @@ def docker_proxy(client, smb=False):
         client.close()
 
 
+def guest_terminal(client):
+    master = slave = child = None
+    try:
+        client.settimeout(5)
+        header = bytearray()
+        while len(header) < 32 and not header.endswith(b'\n'):
+            char = client.recv(1)
+            if not char:
+                return
+            header.extend(char)
+        if not re.fullmatch(rb'[0-9]{1,4} [0-9]{1,4}\n', header):
+            return
+        rows, columns = (min(1000, int(value) or default) for value, default in zip(header.split(), (24, 80)))
+        master, slave = pty.openpty()
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack('HHHH', rows, columns, 0, 0))
+        terminal = os.ttyname(slave)
+        actions = [
+            (os.POSIX_SPAWN_OPEN, 0, terminal, os.O_RDWR, 0),
+            (os.POSIX_SPAWN_DUP2, 0, 1),
+            (os.POSIX_SPAWN_DUP2, 0, 2),
+        ]
+        environment = dict(os.environ, TERM='xterm-256color', HOME='/root', USER='root',
+                           LOGNAME='root', PS1='root@macosdocker:\w# ')
+        child = os.posix_spawn('/bin/sh', ['sh', '-i'], environment, setsid=True, file_actions=actions)
+        os.close(slave)
+        slave = None
+        os.set_blocking(master, False)
+        client.setblocking(False)
+        to_guest, to_host = bytearray(), bytearray()
+        while True:
+            readers = ([client] if len(to_guest) < 65536 else []) + ([master] if len(to_host) < 65536 else [])
+            writers = ([master] if to_guest else []) + ([client] if to_host else [])
+            readable, writable, _ = select.select(readers, writers, [])
+            if client in writable:
+                del to_host[:client.send(to_host)]
+            if master in writable:
+                del to_guest[:os.write(master, to_guest)]
+            if client in readable:
+                data = client.recv(16384)
+                if not data:
+                    break
+                to_guest.extend(data)
+            if master in readable:
+                try:
+                    data = os.read(master, 16384)
+                except OSError as error:
+                    if error.errno != errno.EIO:
+                        raise
+                    data = b''
+                if not data:
+                    client.settimeout(5)
+                    client.sendall(to_host)
+                    break
+                to_host.extend(data)
+    except OSError:
+        pass
+    finally:
+        client.close()
+        if master is not None:
+            os.close(master)
+        if slave is not None:
+            os.close(slave)
+        if child is not None:
+            try:
+                os.killpg(child, signal.SIGHUP)
+            except ProcessLookupError:
+                pass
+            for _ in range(20):
+                if os.waitpid(child, os.WNOHANG)[0]:
+                    break
+                time.sleep(0.05)
+            else:
+                try:
+                    os.killpg(child, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                os.waitpid(child, 0)
+
+
 def serve(port, callback):
     listener = socket.socket(socket.AF_VSOCK, socket.SOCK_STREAM)
     listener.bind((socket.VMADDR_CID_ANY, port))
@@ -493,4 +586,5 @@ if __name__ == '__main__':
     # Mounts are restored by the Mac before Docker auto-starts saved containers.
     threading.Thread(target=serve, args=(2375, docker_proxy), daemon=True).start()
     threading.Thread(target=serve, args=(2377, lambda client: docker_proxy(client, smb=True)), daemon=True).start()
+    threading.Thread(target=serve, args=(2379, guest_terminal), daemon=True).start()
     serve(2376, control)

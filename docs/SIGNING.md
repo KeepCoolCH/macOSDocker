@@ -2,6 +2,10 @@
 
 The Xcode project enables automatic signing and Hardened Runtime for team `RYPSKH8HG5`. Embedded Docker tools use Xcode's signing identity, Hardened Runtime and a secure timestamp in signed builds. App version and build number are configured in the Xcode project.
 
+## Prepare the Linux base image
+
+Before archiving a release, remove obsolete files from the bundled Linux base image. If the image was updated in place, rebuild it from a clean Linux root filesystem or zero the unallocated ext4 blocks in an offline copy so deleted binaries do not end up in the compressed image. Check the filesystem, regenerate `SHA256SUMS` and `system.raw.gz`, and verify that the archive contains the refreshed image.
+
 ## Archiving with Xcode
 
 Double-click `App archivieren.command` in the project directory. It creates a Release archive and opens it in Xcode. Choose **Distribute App → Developer ID** and upload for notarization.

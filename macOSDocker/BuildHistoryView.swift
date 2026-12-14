@@ -57,13 +57,14 @@ struct BuildHistoryView: View {
                             if let duration = record.duration { Text(duration) }
                         }.font(.caption).foregroundStyle(.secondary)
                         Text(record.recordID).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
-                        HStack {
+                        ActionButtons {
                             Button(String(localized: "Details")) { show(record, logs: false) }
                             Button(String(localized: "Logs")) { show(record, logs: true) }
                             Button(role: .destructive) {
                                 pendingDeletion = PendingDeletion(record: record, builder: builder, host: host)
-                            } label: { Image(systemName: "trash") }
+                            } label: { DashboardTrashIcon() }
                             .help(String(localized: "Build-Verlauf löschen"))
+                            .accessibilityLabel(String(localized: "Build-Verlauf löschen"))
                             .disabled(record.status.lowercased() == "running" || runtime.busy || runtime.commandRunning || runtime.engineMaintenance)
                         }.disabled(history.showingDetails || history.deleting)
                     }.padding(.vertical, 4)
@@ -86,7 +87,7 @@ struct BuildHistoryView: View {
         .onChange(of: selected) { _, _ in detailTask?.cancel() }
         .onDisappear { detailTask?.cancel() }
         .confirmationDialog(String(localized: "Build-Verlauf löschen?"), isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }), titleVisibility: .visible) {
-            Button(String(localized: "Löschen"), role: .destructive) {
+            Button(String(localized: "Löschen"), systemImage: "trash", role: .destructive) {
                 guard let target = pendingDeletion else { return }
                 pendingDeletion = nil
                 runtime.perform {
