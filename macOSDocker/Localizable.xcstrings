@@ -289,18 +289,50 @@
         }
       }
     },
-    "Alle lokalen Volumes als TAR-Archive. Container werden währenddessen gestoppt. Archive können einzeln importiert werden; Container und Netzwerke sind nicht enthalten." : {
+    "Alle abwählen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle lokalen Volumes als TAR-Archive. Container werden währenddessen gestoppt. Archive können einzeln importiert werden; Container und Netzwerke sind nicht enthalten."
+            "value" : "Alle abwählen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All local volumes as TAR archives. Containers are stopped during the backup. Archives can be imported individually; containers and networks are not included."
+            "value" : "Deselect All"
+          }
+        }
+      }
+    },
+    "Alle anwählen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anwählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All"
+          }
+        }
+      }
+    },
+    "Alle Images" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Images"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All images"
           }
         }
       }
@@ -771,18 +803,18 @@
         }
       }
     },
-    "Automatische Versionen aufbewahren" : {
+    "Automatisches Backup aktiv" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatische Versionen aufbewahren"
+            "value" : "Automatisches Backup aktiv"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic versions to keep"
+            "value" : "Automatic backup enabled"
           }
         }
       }
@@ -799,6 +831,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not change launch at login: "
+          }
+        }
+      }
+    },
+    "Backup auswählen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup auswählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select backup"
           }
         }
       }
@@ -868,6 +916,7 @@
       }
     },
     "Backup löschen" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -884,6 +933,7 @@
       }
     },
     "Backup öffnen …" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -916,6 +966,7 @@
       }
     },
     "Backup wird gelöscht …" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -948,6 +999,7 @@
       }
     },
     "Backup wirklich löschen?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -964,6 +1016,7 @@
       }
     },
     "Backup wurde gelöscht." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1027,6 +1080,39 @@
         }
       }
     },
+    "Backup-Einträge hinzufügen …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Einträge hinzufügen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add backup entries …"
+          }
+        }
+      }
+    },
+    "Backup-Ordner öffnen" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Ordner öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open backup folder"
+          }
+        }
+      }
+    },
     "Backup-Ordner wählen …" : {
       "localizations" : {
         "de" : {
@@ -1039,6 +1125,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose backup folder …"
+          }
+        }
+      }
+    },
+    "Backup-Plan …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Plan …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup plan …"
+          }
+        }
+      }
+    },
+    "Backup-Plan entfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Plan entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove backup plan"
           }
         }
       }
@@ -1087,6 +1205,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backups"
+          }
+        }
+      }
+    },
+    "Backups wiederherstellen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Backups"
           }
         }
       }
@@ -1971,6 +2105,103 @@
         }
       }
     },
+    "Container importieren" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container importieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import container"
+          }
+        }
+      }
+    },
+    "Container importiert. Du kannst ihn jetzt starten." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container importiert. Du kannst ihn jetzt starten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container imported. You can now start it."
+          }
+        }
+      }
+    },
+    "Container wiederherstellen …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore container …"
+          }
+        }
+      }
+    },
+    "Container wird gesichert …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container wird gesichert …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backing up container …"
+          }
+        }
+      }
+    },
+    "Container wird importiert …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container wird importiert …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing container …"
+          }
+        }
+      }
+    },
+    "Container-Backups enthalten Image und Konfiguration. Sichere eingebundene Volumes separat. Bei Live-Backups können sich Dateien während der Sicherung ändern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container-Backups enthalten Image und Konfiguration. Sichere eingebundene Volumes separat. Bei Live-Backups können sich Dateien während der Sicherung ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container backups include the image and configuration. Back up mounted volumes separately. Files may change during live backups."
+          }
+        }
+      }
+    },
     "Container-ID fehlt." : {
       "localizations" : {
         "de" : {
@@ -2035,6 +2266,22 @@
         }
       }
     },
+    "Containers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Containers"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Containers"
+          }
+        }
+      }
+    },
     "Context bereit: docker --context macosdocker run …" : {
       "localizations" : {
         "de" : {
@@ -2079,6 +2326,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CPU cores: %lld"
+          }
+        }
+      }
+    },
+    "Das Archiv gehört zu einem Container-Backup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Archiv gehört zu einem Container-Backup."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The archive is part of a container backup."
           }
         }
       }
@@ -2387,6 +2650,22 @@
         }
       }
     },
+    "Der Containername ist bereits vergeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Containername ist bereits vergeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The container name is already in use."
+          }
+        }
+      }
+    },
     "Der neue Volume-Name existiert bereits." : {
       "localizations" : {
         "de" : {
@@ -2399,6 +2678,55 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The new volume name already exists."
+          }
+        }
+      }
+    },
+    "Der Ordner enthält kein Container-Backup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner enthält kein Container-Backup."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder does not contain a container backup."
+          }
+        }
+      }
+    },
+    "Der Ordner enthält kein Einzelbackup." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner enthält kein Einzelbackup."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder does not contain an individual backup."
+          }
+        }
+      }
+    },
+    "Der Ordner enthält kein Volume-Backup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner enthält kein Volume-Backup."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder does not contain a volume backup."
           }
         }
       }
@@ -2431,6 +2759,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The update server returned an invalid response."
+          }
+        }
+      }
+    },
+    "Derzeit nicht verfügbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derzeit nicht verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently unavailable"
           }
         }
       }
@@ -2500,6 +2844,7 @@
       }
     },
     "Die ausgewählte Sicherung wird dauerhaft aus dem Backup-Ordner entfernt." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2527,6 +2872,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This choice applies only to new containers and networks. Existing ones are unchanged. IPv6 requires a suitable network; host networks share the VM connection. Disabling this option preserves existing IPv6 connections."
+          }
+        }
+      }
+    },
+    "Die Auswahl wird bei laufender VM gesichert. Container-Backups enthalten ihr Image. Netzwerke werden als JSON exportiert." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Auswahl wird bei laufender VM gesichert. Container-Backups enthalten ihr Image. Netzwerke werden als JSON exportiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected resources are backed up while the VM runs. Container backups include their image. Networks are exported as JSON."
           }
         }
       }
@@ -2623,6 +2984,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The new language will be used on the next app launch. Please quit and reopen the app. This also stops and restarts the VM."
+          }
+        }
+      }
+    },
+    "Die Planung läuft, solange die Menüleisten-App geöffnet ist. Verpasste Termine werden nachgeholt, sobald die Runtime frei ist. Die Versionsaufbewahrung zählt automatische und manuelle Sicherungen. Ältere Versionen werden nach einer erfolgreichen Sicherung entfernt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Planung läuft, solange die Menüleisten-App geöffnet ist. Verpasste Termine werden nachgeholt, sobald die Runtime frei ist. Die Versionsaufbewahrung zählt automatische und manuelle Sicherungen. Ältere Versionen werden nach einer erfolgreichen Sicherung entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedules run while the menu bar app is open. Missed backups run when the runtime becomes available. Both automatic and manual backups count toward retention. Older versions are removed after a successful backup."
           }
         }
       }
@@ -2767,6 +3144,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This runtime is already in use by another app process."
+          }
+        }
+      }
+    },
+    "Diese Sicherung enthält ausgewählte Docker-Ressourcen. Wähle den passenden Wiederherstellungsbutton für die Dateien oder Ordner in der Sicherung." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung enthält ausgewählte Docker-Ressourcen. Wähle den passenden Wiederherstellungsbutton für die Dateien oder Ordner in der Sicherung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup contains selected Docker resources. Choose the matching restore button for the files or folders in the backup."
+          }
+        }
+      }
+    },
+    "Diese Sicherung enthält ausgewählte Docker-Ressourcen. Wähle für Container «Einzelbackup wiederherstellen …» und für TAR-Dateien «Volume importieren …»." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung enthält ausgewählte Docker-Ressourcen. Wähle für Container «Einzelbackup wiederherstellen …» und für TAR-Dateien «Volume importieren …»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup contains selected Docker resources. Choose “Restore individual backup …” for containers and “Import volume …” for TAR files."
           }
         }
       }
@@ -3351,6 +3761,88 @@
         }
       }
     },
+    "Einzelbackup abgeschlossen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelbackup abgeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Individual backup completed."
+          }
+        }
+      }
+    },
+    "Einzelbackup wiederherstellen …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelbackup wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore individual backup …"
+          }
+        }
+      }
+    },
+    "Einzelbackups" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelbackups"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Individual backups"
+          }
+        }
+      }
+    },
+    "Einzelbackups laufen bei gestarteter VM. Verpasste Sicherungen werden nachgeholt. Die Archive bleiben im gewählten Zielordner." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelbackups laufen bei gestarteter VM. Verpasste Sicherungen werden nachgeholt. Die Archive bleiben im gewählten Zielordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Individual backups run while the VM is running. Missed backups run when possible. Archives are kept in the selected destination folder."
+          }
+        }
+      }
+    },
+    "Einzelne Backup-Pläne" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelne Backup-Pläne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Individual backup plans"
+          }
+        }
+      }
+    },
     "Entfernen" : {
       "localizations" : {
         "de" : {
@@ -3463,23 +3955,8 @@
         }
       }
     },
-    "Export als TAR mit Dateirechten. Verwendende Container werden gestoppt und danach wieder gestartet. Für das Archiv wird zusätzlicher Platz in der VM benötigt. Importiert wird immer in ein neues Volume." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export als TAR mit Dateirechten. Verwendende Container werden gestoppt und danach wieder gestartet. Für das Archiv wird zusätzlicher Platz in der VM benötigt. Importiert wird immer in ein neues Volume."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export as TAR with file permissions. Containers using the volume are stopped and restarted afterwards. The archive requires extra space in the VM. Imports always use a new volume."
-          }
-        }
-      }
-    },
     "Exportieren" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3864,6 +4341,39 @@
         }
       }
     },
+    "Gemeinsame Backups" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsame Backups"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared backups"
+          }
+        }
+      }
+    },
+    "Gemeinsamer Backup-Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsamer Backup-Plan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared backup plan"
+          }
+        }
+      }
+    },
     "Gesamten Docker-Zustand ersetzen? Vorher wird eine Sicherheitssicherung erstellt. Externe Mac-Ordner werden nicht wiederhergestellt." : {
       "localizations" : {
         "de" : {
@@ -3876,22 +4386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace the entire Docker state? A safety backup will be created first. External Mac folders will not be restored."
-          }
-        }
-      }
-    },
-    "Gespeicherte Backups" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespeicherte Backups"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved backups"
           }
         }
       }
@@ -4041,6 +4535,39 @@
         }
       }
     },
+    "Hinzufügen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "Im Finder anzeigen" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Finder anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
     "Im Finder öffnen" : {
       "localizations" : {
         "de" : {
@@ -4153,6 +4680,55 @@
         }
       }
     },
+    "Images werden wiederhergestellt …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images werden wiederhergestellt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring images …"
+          }
+        }
+      }
+    },
+    "Images wiederhergestellt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images wiederhergestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images restored."
+          }
+        }
+      }
+    },
+    "Images wiederherstellen …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore images …"
+          }
+        }
+      }
+    },
     "Images: " : {
       "localizations" : {
         "de" : {
@@ -4181,6 +4757,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import"
+          }
+        }
+      }
+    },
+    "Importieren …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import …"
           }
         }
       }
@@ -4666,6 +5259,7 @@
       }
     },
     "Jetzt sichern …" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4682,6 +5276,7 @@
       }
     },
     "Keine Backups im Zielordner." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4693,6 +5288,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No backups in the destination folder."
+          }
+        }
+      }
+    },
+    "Keine Container oder Volumes verfügbar." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Container oder Volumes verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No containers or volumes available."
+          }
+        }
+      }
+    },
+    "Keine Einzelbackups in den bekannten Zielordnern." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Einzelbackups in den bekannten Zielordnern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No individual backups in known destination folders."
           }
         }
       }
@@ -4773,6 +5402,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No new app version"
+          }
+        }
+      }
+    },
+    "Keine passenden Backups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Backups"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching backups"
           }
         }
       }
@@ -4931,22 +5576,6 @@
         }
       }
     },
-    "Läuft solange die Menüleisten-App geöffnet ist. Verpasste Termine werden nachgeholt, sobald die Runtime frei ist. Alte automatische Versionen werden erst nach einer erfolgreichen Sicherung entfernt. Manuelle Backups bleiben erhalten." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läuft solange die Menüleisten-App geöffnet ist. Verpasste Termine werden nachgeholt, sobald die Runtime frei ist. Alte automatische Versionen werden erst nach einer erfolgreichen Sicherung entfernt. Manuelle Backups bleiben erhalten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Runs while the menu bar app is open. Missed backups run when the runtime becomes available. Old automatic versions are removed only after a successful backup. Manual backups are retained."
-          }
-        }
-      }
-    },
     "Leer lassen für die automatische MAC-Adresse. Änderungen gelten ab dem nächsten VM-Start." : {
       "localizations" : {
         "de" : {
@@ -4959,6 +5588,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leave blank to use the automatic MAC address. Changes take effect the next time the VM starts."
+          }
+        }
+      }
+    },
+    "Legt einen neuen Container an. Importiere fehlende Volumes zuerst mit ihrem ursprünglichen Namen. Verwende nur vertrauenswürdige Sicherungen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt einen neuen Container an. Importiere fehlende Volumes zuerst mit ihrem ursprünglichen Namen. Verwende nur vertrauenswürdige Sicherungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creates a new container. Import missing volumes with their original names first. Use only trusted backups."
           }
         }
       }
@@ -5133,6 +5778,23 @@
         }
       }
     },
+    "Live-Export als TAR mit Dateirechten. Dateien können sich während des Exports ändern. Das Archiv benötigt zusätzlichen Platz in der VM. Beim Import wird ein neues Volume angelegt." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Export als TAR mit Dateirechten. Dateien können sich während des Exports ändern. Das Archiv benötigt zusätzlichen Platz in der VM. Beim Import wird ein neues Volume angelegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live export as a TAR archive with file permissions. Files may change during export. The archive requires extra space in the VM. Import creates a new volume."
+          }
+        }
+      }
+    },
     "Logs" : {
       "localizations" : {
         "de" : {
@@ -5161,6 +5823,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creating a local APFS clone …"
+          }
+        }
+      }
+    },
+    "Lokale Volumes" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale Volumes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local volumes"
           }
         }
       }
@@ -5533,6 +6212,22 @@
         }
       }
     },
+    "Manuell auswählen …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuell auswählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose manually …"
+          }
+        }
+      }
+    },
     "Migration nicht abgeschlossen. Das neue Volume bleibt zur Prüfung erhalten: " : {
       "localizations" : {
         "de" : {
@@ -5609,6 +6304,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open with HTTPS"
+          }
+        }
+      }
+    },
+    "Mit vorhandenem Container verbinden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit vorhandenem Container verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to existing container"
           }
         }
       }
@@ -5917,6 +6628,38 @@
         }
       }
     },
+    "Netzwerke werden wiederhergestellt …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerke werden wiederhergestellt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring networks …"
+          }
+        }
+      }
+    },
+    "Netzwerke wiederhergestellt: %lld. Bereits vorhanden: %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerke wiederhergestellt: %lld. Bereits vorhanden: %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Networks restored: %lld. Already present: %lld."
+          }
+        }
+      }
+    },
     "Netzwerke: " : {
       "localizations" : {
         "de" : {
@@ -5929,6 +6672,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Networks: "
+          }
+        }
+      }
+    },
+    "Netzwerkkonfigurationen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerkkonfigurationen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network configurations"
+          }
+        }
+      }
+    },
+    "Netzwerkkonfigurationen wiederherstellen …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerkkonfigurationen wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore network configurations …"
           }
         }
       }
@@ -5993,6 +6769,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New app version available"
+          }
+        }
+      }
+    },
+    "Neuer Containername" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Containername"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New container name"
           }
         }
       }
@@ -6109,6 +6901,22 @@
         }
       }
     },
+    "Noch keine Backup-Einträge hinzugefügt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Backup-Einträge hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No backup entries added yet."
+          }
+        }
+      }
+    },
     "Noch keine gespeicherten Builds." : {
       "localizations" : {
         "de" : {
@@ -6174,6 +6982,7 @@
       }
     },
     "Nur alle Volumes sichern" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6802,6 +7611,7 @@
       }
     },
     "Sichert Linux-System, Images, Container, Netzwerke und Docker-Volumes. Auf APFS wird die VM nach einer kurzen Klonphase wieder gestartet. Ohne Klonunterstützung bleibt sie während der Kopie gestoppt. Mac-Ordner und externe Volume-Treiber sind nicht enthalten." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6813,6 +7623,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backs up Linux, images, containers, networks and Docker volumes. On APFS, the VM restarts after a short cloning phase. Without clone support it stays stopped during copying. Mac folders and external volume drivers are not included."
+          }
+        }
+      }
+    },
+    "Sichert lokale Volumes bei laufender VM als TAR-Archive. Dateien können sich während der Sicherung ändern. Archive lassen sich einzeln importieren." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert lokale Volumes bei laufender VM als TAR-Archive. Dateien können sich während der Sicherung ändern. Archive lassen sich einzeln importieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backs up local volumes as TAR archives while the VM is running. Files may change during the backup. Archives can be imported individually."
           }
         }
       }
@@ -6829,6 +7656,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup requires a filesystem supporting APFS clones and sufficient free storage: "
+          }
+        }
+      }
+    },
+    "Sicherung einzeln wiederherstellen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung einzeln wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore resources individually"
           }
         }
       }
@@ -6909,6 +7752,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Later"
+          }
+        }
+      }
+    },
+    "Speichern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
           }
         }
       }
@@ -7505,6 +8364,22 @@
         }
       }
     },
+    "Ungültiger Containername." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültiger Containername."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid container name."
+          }
+        }
+      }
+    },
     "Ungültiger HTTP-Chunk." : {
       "localizations" : {
         "de" : {
@@ -7713,6 +8588,22 @@
         }
       }
     },
+    "Versionen aufbewahren" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionen aufbewahren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versions to keep"
+          }
+        }
+      }
+    },
     "Verwendende Container" : {
       "localizations" : {
         "de" : {
@@ -7725,22 +8616,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Containers using this volume"
-          }
-        }
-      }
-    },
-    "Verwendende Container für den Export stoppen?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwendende Container für den Export stoppen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop containers using this volume for export?"
           }
         }
       }
@@ -8113,6 +8988,39 @@
         }
       }
     },
+    "Vollsicherung (VM und Docker)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollsicherung (VM und Docker)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full backup (VM and Docker)"
+          }
+        }
+      }
+    },
+    "Vollsicherung wiederherstellen …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollsicherung wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore full backup …"
+          }
+        }
+      }
+    },
     "Vollständige Sicherung der VM inklusive Container, Images, Netzwerke und Volumes." : {
       "localizations" : {
         "de" : {
@@ -8141,6 +9049,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volume"
+          }
+        }
+      }
+    },
+    "Volume %@ fehlt. Importiere es zuerst mit seinem ursprünglichen Namen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume %@ fehlt. Importiere es zuerst mit seinem ursprünglichen Namen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume %@ is missing. Import it with its original name first."
           }
         }
       }
@@ -8226,6 +9150,7 @@
       }
     },
     "Volume exportieren …" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8258,6 +9183,7 @@
       }
     },
     "Volume importieren …" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8285,6 +9211,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename volume"
+          }
+        }
+      }
+    },
+    "Volume wiederherstellen …" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore volume …"
           }
         }
       }
@@ -8338,6 +9281,7 @@
       }
     },
     "Volume-Archive" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8354,6 +9298,7 @@
       }
     },
     "Volume-Archive öffnen" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8525,6 +9470,7 @@
       }
     },
     "Wiederherstellen …" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

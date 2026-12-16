@@ -4,7 +4,7 @@
 
 **macOSDocker** is a native macOS app for running and managing Docker containers on Apple Silicon. It includes its own lightweight Linux VM, Docker Engine, Docker CLI, Compose and Buildx, with a dashboard and quick controls in the menu bar.
 
-Current project version **1.0.5** | Build **6** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
+Current project version **1.0.6** | Build **7** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
 
 ---
 
@@ -12,9 +12,17 @@ Current project version **1.0.5** | Build **6** | Developed by **Kevin Tobler** 
 
 Run containers without installing Docker Desktop, OrbStack or a separate Linux distribution. The bundled Linux system uses Apple's Virtualization.framework for hardware-accelerated virtualization and VirtioFS for Mac folder sharing.
 
-[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.5)
+[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.6)
 
 ---
+
+## What's new in 1.0.6
+
+- **Shared and individual backup plans.** Use one schedule and destination for a full VM backup or any combination of containers, images, local volumes and network configurations. Switch to individual plans to set a separate schedule, destination and retention limit per container or volume.
+- **Live resource backups.** Back up selected containers and volumes while the workloads continue running. Use **Back Up Now** for a manual run. Manual and scheduled backups share the same retention limit.
+- **Restore resources individually.** Choose a full backup, container, volume, image or network configuration from the matching restore menu, or select an archive manually. Container and volume restores prefill the original name when available.
+- **Easier to identify archives.** New backup folders include a timestamp. Individual backups also include the resource name, and image backups store one TAR per Docker image.
+- **Backup status on resource cards.** The backup icon turns green when an individual schedule is active for that container or volume.
 
 ## What's new in 1.0.5
 
@@ -111,7 +119,7 @@ Run containers without installing Docker Desktop, OrbStack or a separate Linux d
 - Full VM backups including Linux, images, containers, networks and local Docker volumes
 - APFS cloning to reduce VM downtime, with a regular-copy fallback
 - Manual backup and restore with integrity checks
-- Scheduled full backups or archives of all supported local volumes
+- Shared schedules for full or selective backups and individual schedules for containers and volumes
 - Configurable intervals in hours, days, weeks or months
 - Backup folder selection and configurable version retention
 - Docker Engine update checks, updates and recovery
@@ -258,19 +266,22 @@ Disabling the option again does not rewrite existing containers or remove their 
 
 ## 💾 Backup and restore
 
-Under **Backups**, select a destination folder and create a full backup or export individual volumes.
+Under **Backups**, choose a shared plan or configure individual plans for containers and volumes. Both modes support manual backups and configurable retention.
 
 | Backup type | Included |
 | --- | --- |
 | Full VM backup | Linux system, Docker images, containers, networks and local Docker volumes |
-| Volume archive | Data and file permissions from one supported local Docker volume |
-| Scheduled volume backup | Separate archives of all supported local Docker volumes |
+| Selective shared backup | Any combination of containers, images, supported local volumes and network configurations |
+| Individual container backup | Container configuration and an image containing its writable layer |
+| Individual volume backup | Data and file permissions from one supported local Docker volume |
 
 Full backups briefly stop the VM for a consistent state. When APFS cloning is supported, the app can restart the VM after the clone phase and continue saving and verifying the backup in the background. Without cloning, the VM remains stopped during the copy.
 
-Scheduled backups support hours, days, weeks and months, with a configurable number of retained automatic versions per backup type. Scheduling runs while the menu bar app is open. Missed runs are caught up when the runtime becomes available. Old automatic versions are removed only after a successful backup; manual backups are retained.
+Scheduled backups support hours, days, weeks and months, with configurable version retention per backup type or individual plan. Scheduling runs while the menu bar app is open. Missed runs are caught up when the runtime becomes available. Manual and scheduled versions count toward the same limit. Older versions are removed only after a successful backup. Older individual archives with no identifiable plan are kept.
 
-Volume exports stop containers using the selected volume and restart them afterwards. Imports create a new volume rather than overwriting an existing one.
+Selective and individual backups run while containers continue running. Files may change during export. Container backups contain the container image and configuration. Back up mounted volumes separately.
+
+Under **Restore Backups**, use the matching dropdown or choose a backup manually. Restore containers and volumes under their original names or choose new ones. Import any missing volumes under their original names before restoring a container that uses them. Image archives can be restored one image at a time. Network restore recreates saved configurations and skips networks with names already in use.
 
 > [!IMPORTANT]
 > Full VM backups do not include shared Mac folders or data managed by external volume drivers. Back up those locations separately. Restoring a full backup replaces the VM's Docker state; the app creates a recovery snapshot first when existing data is present.

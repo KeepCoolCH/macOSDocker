@@ -3,7 +3,7 @@ import Foundation
 enum AppText {
     static func sectionTitle(_ identifier: String) -> String {
         switch identifier {
-        case "Container": String(localized: "Container")
+        case "Container": String(localized: "Containers")
         case "Images": String(localized: "Images")
         case "Volumes": String(localized: "Volumes")
         case "Netzwerke": String(localized: "Netzwerke")

@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var terminalSelection = ""
     @State private var creation: String?
     @State private var deletion: DeleteRequest?
+    @State private var backupTarget: IndividualBackupTarget?
     @State private var renamingVolume: DockerVolume?
     @State private var renamingNetwork: DockerNetwork?
     private let resourceSections = ["Container", "Images", "Volumes", "Netzwerke"]
@@ -163,6 +164,11 @@ struct ContentView: View {
         }
         .sheet(item: $renamingNetwork) { network in
             NetworkRenameView(network: network).environmentObject(runtime)
+        }
+        .sheet(item: $backupTarget) { target in
+            let plan = runtime.backups.preferences.individualPlans?[target.id] ??
+                IndividualBackupPlan(kind: target.kind, reference: target.reference, name: target.name)
+            IndividualBackupEditor(plan: plan, target: target, controller: runtime.backups)
         }
         .sheet(item: $renamingVolume) { volume in
             VolumeRenameView(volume: volume).environmentObject(runtime)
@@ -354,6 +360,10 @@ struct ContentView: View {
                     iconAction(String(localized: "Ressourcenverbrauch"), symbol: "chart.xyaxis.line") {
                         runtime.perform { try await runtime.inspect("/containers/\(item.id)/stats?stream=false&one-shot=true") }
                     }
+                    let target = IndividualBackupTarget(kind: .container, reference: item.id, name: item.name)
+                    IndividualBackupButton(controller: runtime.backups, target: target) {
+                        backupTarget = target
+                    }
                     iconAction(String(localized: "Löschen …"), symbol: "trash", role: .destructive) {
                         confirmContainerDeletion([item.id])
                     }.disabled(runtime.busy)
@@ -398,12 +408,6 @@ struct ContentView: View {
                 }
             } actions: {
                 ActionButtons {
-                    Button(String(localized: "Im Finder öffnen"), systemImage: "folder") {
-                        runtime.perform { try await runtime.openVolumeInFinder(item.Name) }
-                    }
-                    .labelStyle(.iconOnly)
-                    .help(String(localized: "Im Finder öffnen"))
-                    .disabled(!runtime.running || runtime.volumeMountBusy || item.Driver != "local")
                     Button(String(localized: "Details / Nutzung"), systemImage: "info.circle") {
                         showVolumeDetails(item.Name)
                     }
@@ -413,6 +417,12 @@ struct ContentView: View {
                         .help(String(localized: "Volume umbenennen"))
                         .accessibilityLabel(String(localized: "Volume umbenennen"))
                         .disabled(runtime.busy || runtime.commandRunning || item.Driver != "local")
+                    Button(String(localized: "Im Finder öffnen"), systemImage: "folder") {
+                        runtime.perform { try await runtime.openVolumeInFinder(item.Name) }
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(String(localized: "Im Finder öffnen"))
+                    .disabled(!runtime.running || runtime.volumeMountBusy || item.Driver != "local")
                     Button { runtime.toggleAutomaticVolume(item.Name) } label: {
                         Image(systemName: runtime.automaticallyMountsVolume(item.Name) ? "externaldrive.badge.checkmark" : "externaldrive.badge.plus")
                             .foregroundStyle(runtime.automaticallyMountsVolume(item.Name) ? Color.accentColor : Color.secondary)
@@ -421,6 +431,10 @@ struct ContentView: View {
                     .accessibilityLabel(String(localized: "Nach dem VM-Start automatisch per SMB einbinden"))
                     .accessibilityValue(runtime.automaticallyMountsVolume(item.Name) ? String(localized: "Ein") : String(localized: "Aus"))
                     .disabled(runtime.busy || runtime.volumeMountBusy || item.Driver != "local")
+                    let target = IndividualBackupTarget(kind: .volume, reference: item.Name, name: item.Name)
+                    IndividualBackupButton(controller: runtime.backups, target: target) {
+                        backupTarget = target
+                    }
                     Button(role: .destructive) { deletion = DeleteRequest(title: String(localized: "Volume \(item.Name) und seine Daten endgültig löschen?"), endpoint: "/volumes/\(item.Name)") } label: { DashboardTrashIcon() }.accessibilityLabel(String(localized: "Löschen …"))
                 }.controlSize(.small)
             }
