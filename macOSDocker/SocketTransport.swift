@@ -155,15 +155,57 @@ struct SocketHTTP: Sendable {
             }
             var response = Data()
             var buffer = [UInt8](repeating: 0, count: 65536)
+            var framing: ResponseFraming?
             while true {
                 let count = Darwin.read(fd, &buffer, buffer.count)
+                let readError = errno
                 if count == 0 { break }
-                guard count > 0 else { throw AppFailure(message: String(localized: "Runtime-Antwort abgebrochen oder Zeitlimit überschritten.")) }
+                if count < 0 {
+                    if readError == EINTR { continue }
+                    if readError == EAGAIN || readError == EWOULDBLOCK || readError == ETIMEDOUT {
+                        if framing?.chunked == true, let payload = try Self.decodeIfComplete(response, acceptedStatuses: acceptedStatuses) {
+                            return payload
+                        }
+                        throw AppFailure(message: String(localized: "Zeitlimit beim Lesen der Runtime-Antwort überschritten."))
+                    }
+                    throw AppFailure(message: String(localized: "Runtime-Antwort abgebrochen: \(String(cString: strerror(readError)))"))
+                }
                 response.append(buffer, count: count)
                 guard response.count <= 64 * 1024 * 1024 else { throw AppFailure(message: String(localized: "Antwort überschreitet 64 MiB; bitte CLI verwenden.")) }
+                if framing == nil { framing = Self.responseFraming(response) }
+                if let framing {
+                    if framing.chunked {
+                        if response.suffix(5) == Data("0\r\n\r\n".utf8),
+                           let payload = try Self.decodeIfComplete(response, acceptedStatuses: acceptedStatuses) {
+                            return payload
+                        }
+                    } else if let length = framing.length, response.count - framing.bodyStart >= length {
+                        break
+                    }
+                }
             }
             return try Self.decode(response, acceptedStatuses: acceptedStatuses)
         }.value
+    }
+
+    private struct ResponseFraming {
+        let bodyStart: Int
+        let length: Int?
+        let chunked: Bool
+    }
+
+    private static func responseFraming(_ response: Data) -> ResponseFraming? {
+        guard let split = response.range(of: Data("\r\n\r\n".utf8)) else { return nil }
+        let lines = String(decoding: response[..<split.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
+        let chunked = lines.contains { $0.lowercased().hasPrefix("transfer-encoding: chunked") }
+        let contentLength = lines.first { $0.lowercased().hasPrefix("content-length:") }
+        let length = contentLength.flatMap { Int($0.dropFirst("content-length:".count).trimmingCharacters(in: .whitespaces)) }
+        return ResponseFraming(bodyStart: split.upperBound, length: length, chunked: chunked)
+    }
+
+    private static func decodeIfComplete(_ response: Data, acceptedStatuses: Set<Int>) throws -> Data? {
+        do { return try decode(response, acceptedStatuses: acceptedStatuses) }
+        catch is AppFailure { return nil }
     }
 
     static func decode(_ response: Data, acceptedStatuses: Set<Int> = []) throws -> Data {
@@ -179,8 +221,17 @@ struct SocketHTTP: Sendable {
                     throw AppFailure(message: String(localized: "Ungültiger HTTP-Chunk."))
                 }
                 payload = Data(payload[end.upperBound...])
-                if size == 0 { break }
-                guard size >= 0, payload.count >= size + 2 else { throw AppFailure(message: String(localized: "Unvollständige HTTP-Antwort.")) }
+                if size == 0 {
+                    let lineEnd = Data("\r\n".utf8)
+                    guard payload == lineEnd || payload.suffix(4) == Data("\r\n\r\n".utf8) else {
+                        throw AppFailure(message: String(localized: "Unvollständige HTTP-Antwort."))
+                    }
+                    break
+                }
+                guard size > 0, payload.count >= 2, size <= payload.count - 2,
+                      payload.dropFirst(size).prefix(2) == Data("\r\n".utf8) else {
+                    throw AppFailure(message: String(localized: "Unvollständige HTTP-Antwort."))
+                }
                 decoded.append(payload.prefix(size))
                 payload = Data(payload.dropFirst(size + 2))
             }

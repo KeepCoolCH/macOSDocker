@@ -7467,6 +7467,7 @@
       }
     },
     "Runtime-Antwort abgebrochen oder Zeitlimit überschritten." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7478,6 +7479,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The runtime response was interrupted or timed out."
+          }
+        }
+      }
+    },
+    "Runtime-Antwort abgebrochen: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime-Antwort abgebrochen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime response interrupted: %@"
           }
         }
       }
@@ -9626,6 +9643,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "e.g. 192.168.1.50"
+          }
+        }
+      }
+    },
+    "Zeitlimit beim Lesen der Runtime-Antwort überschritten." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitlimit beim Lesen der Runtime-Antwort überschritten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timed out while reading the runtime response."
           }
         }
       }

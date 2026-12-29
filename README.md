@@ -4,7 +4,7 @@
 
 **macOSDocker** is a native macOS app for running and managing Docker containers on Apple Silicon. It includes its own lightweight Linux VM, Docker Engine, Docker CLI, Compose and Buildx, with a dashboard and quick controls in the menu bar.
 
-Current project version **1.0.6** | Build **7** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
+Current project version **1.0.7** | Build **8** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://kevintobler.ch)
 
 ---
 
@@ -12,9 +12,14 @@ Current project version **1.0.6** | Build **7** | Developed by **Kevin Tobler** 
 
 Run containers without installing Docker Desktop, OrbStack or a separate Linux distribution. The bundled Linux system uses Apple's Virtualization.framework for hardware-accelerated virtualization and VirtioFS for Mac folder sharing.
 
-[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.6)
+[![Download macOSDocker](https://img.shields.io/badge/Download-macOSDocker-blue)](https://github.com/KeepCoolCH/macOSDocker/releases/tag/1.0.7)
 
 ---
+
+## What's new in 1.0.7
+
+- **More reliable inventory refreshes.** macOSDocker processes complete Docker API responses as soon as they arrive, even if the socket stays open. This avoids false timeout warnings when refreshing containers, images, volumes and networks.
+- **Clearer connection errors.** The dashboard now distinguishes a read timeout from an interrupted connection.
 
 ## What's new in 1.0.6
 
